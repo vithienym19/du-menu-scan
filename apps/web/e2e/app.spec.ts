@@ -1,7 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { fixtureDishes } from "../../../packages/shared/src/fixtures/index.ts";
-import type { Prefs } from "../../../packages/shared/src/types.ts";
+// Relative source imports: Playwright's ESM loader cannot load @du-menu-scan/shared
+// (languages.json needs an import attribute there).
+import { fixtureDishes } from "../../../packages/shared/src/fixtures";
+import type { Prefs } from "../../../packages/shared/src/types";
 
 const PREFS_STORAGE_KEY = "du-menu-scan:prefs";
 const LANGUAGE_STORAGE_KEY = "du-menu-scan:lang";

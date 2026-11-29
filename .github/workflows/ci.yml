@@ -19,3 +19,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build -w @du-menu-scan/web
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -w @du-menu-scan/web
+        env:
+          CI: "true"
