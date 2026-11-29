@@ -40,6 +40,7 @@
     "closedTitle": "Closed today",
     "closedBody": "This cafeteria is closed today.",
     "offline": "You're offline. This menu may be outdated.",
+    "offlineOlderDate": "Showing saved menu from {{date}}.",
     "errorTitle": "Something went wrong",
     "errorBody": "We couldn't load the menu. Check your connection and try again.",
     "hiddenIngredient": "Hidden: {{name}}",
@@ -110,5 +111,9 @@
   "notFound": {
     "title": "Page not found",
     "body": "Scan the QR code at the cafeteria entrance to see today's menu."
+  },
+  "pwa": {
+    "updateAvailable": "A new version is available.",
+    "updateAction": "Update"
   }
 }

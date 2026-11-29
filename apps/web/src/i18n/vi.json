@@ -40,6 +40,7 @@
     "closedTitle": "Hôm nay nghỉ",
     "closedBody": "Căn tin này hôm nay không mở cửa.",
     "offline": "Bạn đang ngoại tuyến. Menu này có thể chưa cập nhật.",
+    "offlineOlderDate": "Đang hiển thị thực đơn đã lưu ngày {{date}}.",
     "errorTitle": "Đã xảy ra lỗi",
     "errorBody": "Không tải được menu. Kiểm tra kết nối mạng rồi thử lại.",
     "hiddenIngredient": "Thành phần ẩn: {{name}}",
@@ -110,5 +111,9 @@
   "notFound": {
     "title": "Không tìm thấy trang",
     "body": "Quét mã QR ở lối vào căn tin để xem menu hôm nay."
+  },
+  "pwa": {
+    "updateAvailable": "Đã có phiên bản mới.",
+    "updateAction": "Cập nhật"
   }
 }
