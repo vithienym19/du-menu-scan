@@ -11,7 +11,7 @@ import {
   type OpeningHours,
 } from "@du-menu-scan/shared";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, Clock, RefreshCw, Settings, WifiOff } from "lucide-react";
+import { ChevronRight, Clock, RefreshCw, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -19,15 +19,11 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
 import { DishCard } from "../components/DishCard";
 import { FilterChips } from "../components/FilterChips";
+import { OfflineBanner } from "../components/OfflineBanner";
 import { api } from "../lib/api";
-import { clearCachedMenu, readCachedMenu, writeCachedMenu } from "../lib/menuCache";
+import { clearCachedMenu, isValidIsoDate, readCachedMenu, writeCachedMenu } from "../lib/menuCache";
 import { usePrefs, useRequireOnboarding } from "../lib/prefs";
-
-function isValidIsoDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
-}
+import { useOnlineStatus } from "../lib/useOnlineStatus";
 
 function formatMenuDate(isoDate: string, lang: Language): string {
   const trimmed = isoDate.trim();
@@ -43,26 +39,6 @@ function formatMenuDate(isoDate: string, lang: Language): string {
   } catch {
     return trimmed;
   }
-}
-
-function useOnlineStatus(): boolean {
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine,
-  );
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  return isOnline;
 }
 
 function TodayMenuSkeleton() {
@@ -202,10 +178,10 @@ export function TodayMenuPage() {
   });
 
   useEffect(() => {
-    if (!trimmedCode || menuQuery.isPending || menuQuery.isError) return;
+    if (!trimmedCode || !isOnline || menuQuery.isPending || menuQuery.isError) return;
     if (menuQuery.data) {
       writeCachedMenu(trimmedCode, menuQuery.data);
-    } else if (menuQuery.data === null && isOnline) {
+    } else if (menuQuery.data === null) {
       clearCachedMenu(trimmedCode);
     }
   }, [trimmedCode, menuQuery.data, menuQuery.isPending, menuQuery.isError, isOnline]);
@@ -346,30 +322,11 @@ export function TodayMenuPage() {
         <MenuTopBar menu={menu} lang={currentLang} />
 
         {showOfflineBanner ? (
-          <div
-            role="status"
-            data-testid="offline-banner"
-            className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-muted p-3 text-sm font-medium text-ink"
-          >
-            <div className="flex items-center gap-2">
-              <WifiOff
-                size={20}
-                strokeWidth={2}
-                aria-hidden="true"
-                className="shrink-0 text-ink-muted"
-              />
-              <span>{t("menu.offline")}</span>
-            </div>
-            {menuQuery.isError ? (
-              <button
-                type="button"
-                onClick={() => void menuQuery.refetch()}
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-semibold text-brand hover:bg-brand-soft"
-              >
-                {t("common.retry")}
-              </button>
-            ) : null}
-          </div>
+          <OfflineBanner
+            menuDate={menu.date}
+            lang={currentLang}
+            onRetry={menuQuery.isError ? () => void menuQuery.refetch() : undefined}
+          />
         ) : null}
 
         {menu.status === "closed" ? (
