@@ -40,6 +40,7 @@
     "closedTitle": "Bugun yopiq",
     "closedBody": "Bu oshxona bugun ishlamaydi.",
     "offline": "Siz oflayndasiz. Bu menyu eskirgan bo‘lishi mumkin.",
+    "offlineOlderDate": "{{date}} kuni saqlangan menyu ko‘rsatilmoqda.",
     "errorTitle": "Xatolik yuz berdi",
     "errorBody": "Menyuni yuklab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.",
     "hiddenIngredient": "Yashirin: {{name}}",
@@ -110,5 +111,9 @@
   "notFound": {
     "title": "Sahifa topilmadi",
     "body": "Bugungi menyuni ko‘rish uchun oshxona kirishidagi QR kodni skanerlang."
+  },
+  "pwa": {
+    "updateAvailable": "Yangi versiya mavjud.",
+    "updateAction": "Yangilash"
   }
 }

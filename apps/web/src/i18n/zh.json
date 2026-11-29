@@ -40,6 +40,7 @@
     "closedTitle": "今日休息",
     "closedBody": "这个食堂今天不营业。",
     "offline": "当前处于离线状态，菜单可能不是最新的。",
+    "offlineOlderDate": "正在显示 {{date}} 保存的菜单。",
     "errorTitle": "出错了",
     "errorBody": "无法加载菜单，请检查网络后重试。",
     "hiddenIngredient": "隐藏成分：{{name}}",
@@ -110,5 +111,9 @@
   "notFound": {
     "title": "页面不存在",
     "body": "扫描食堂入口的二维码即可查看今日菜单。"
+  },
+  "pwa": {
+    "updateAvailable": "有新版本可用。",
+    "updateAction": "更新"
   }
 }
