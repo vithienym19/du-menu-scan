@@ -2,7 +2,7 @@
 
 | Owner | Size | Model | Priority | Stories | Depends on | Status |
 |---|---|---|---|---|---|---|
-| Claude (lead engineer) | S | — | P0 | 3.2, 3.4, 5.2 | BE-12, BE-19, BE-20 | ☐ Todo |
+| Claude (lead engineer) | S | — | P0 | 3.2, 3.4, 5.2 | BE-12, BE-19, BE-20 | ✅ 2026-11-30 |
 
 ## Goal
 The student app works end to end against a live Directus, not only on mock fixtures.

@@ -53,14 +53,14 @@ Tasks in the same wave can run in parallel once their dependencies are done. UI 
 | 5 | [BE-11](BE-11-today-menu-endpoint.md) | Today-menu endpoint | Claude | M | — | P1 | BE-05 | ✅ 2026-11-25 |
 | 5 | [UI-10](UI-10-pwa-and-offline.md) | PWA and offline | Antigravity | L | neon | P1 | UI-06, UI-07 | ☐ |
 | 5 | [UI-11](UI-11-accessibility-and-performance-pass.md) | Accessibility and performance pass | Antigravity | M | argon | P0 | UI-06, UI-07, UI-08 | ☐ |
-| 5 | [UI-12](UI-12-end-to-end-tests.md) | End-to-end tests | Antigravity | M | argon | P0 | UI-06, UI-07, UI-08 | ☐ |
-| 5 | [BE-21](BE-21-live-integration-fixes.md) | Live integration fixes | Claude | S | — | P0 | BE-12, BE-19, BE-20 | ☐ |
-| 5 | [UI-13](UI-13-scroll-restoration.md) | Scroll position on navigation | Antigravity | S | hydrogen | P0 | UI-06, UI-07 | ☐ |
+| 5 | [UI-12](UI-12-end-to-end-tests.md) | End-to-end tests | Antigravity | M | argon | P0 | UI-06, UI-07, UI-08 | ✅ 2026-11-30 |
+| 5 | [BE-21](BE-21-live-integration-fixes.md) | Live integration fixes | Claude | S | — | P0 | BE-12, BE-19, BE-20 | ✅ 2026-11-30 |
+| 5 | [UI-13](UI-13-scroll-restoration.md) | Scroll position on navigation | Antigravity | S | hydrogen | P0 | UI-06, UI-07 | ✅ 2026-11-30 |
 | 5 | [BE-20](BE-20-cafeteria-and-dish-endpoints.md) | Cafeteria and dish endpoints | Claude | S | — | P0 | BE-11 | ✅ 2026-11-25 |
 | 6 | [BE-12](BE-12-scan-analytics.md) | Scan analytics | Claude | S | — | P0 | BE-04 | ✅ 2026-11-25 |
 | 6 | [BE-13](BE-13-qr-code-generator.md) | QR code generator | Claude | S | — | P0 | BE-03 | ✅ 2026-11-25 (phone scan test pending, needs domain) |
 | 6 | [BE-15](BE-15-staging-deployment.md) | Staging deployment | Claude | M | — | P0 | BE-04, BE-14 | ☐ |
-| 6 | [BE-16](BE-16-translation-review-workflow.md) | Translation review workflow | Claude | S | — | P1 | BE-04 | ☐ |
+| 6 | [BE-16](BE-16-translation-review-workflow.md) | Translation review workflow | Claude | S | — | P1 | BE-04 | ✅ 2026-11-30 |
 | 6 | [BE-19](BE-19-public-dish-photos.md) | Public dish photos | Claude | S | — | P0 | BE-04 | ✅ 2026-11-25 |
 | 6 | [BE-17](BE-17-copy-previous-menu.md) | Copy previous menu | Claude | S | — | P1 | BE-03 | ✅ 2026-11-25 |
 

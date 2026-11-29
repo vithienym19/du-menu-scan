@@ -59,6 +59,8 @@ scan_event n──1 cafeteria
 | description | text | |
 | source | enum | `ai`, `human` |
 | status | enum | `draft`, `approved` (only approved is shown) |
+| reviewed_by | fk → directus_users | Set by the du-guards hook when a Reviewer approves; cleared when the row returns to draft; never written by hand (D-027) |
+| reviewed_at | timestamp | Same rules as `reviewed_by` |
 
 ### ingredient
 | Field | Type | Notes |
