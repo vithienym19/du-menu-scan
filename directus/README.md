@@ -53,7 +53,7 @@ Notes: relation fields keep the spec names (`dish_id`, `ingredient_id`, ...). De
 
 ## Roles and permissions
 
-Setup order on a fresh stack: `backend:up` -> `backend:schema:apply` -> `backend:permissions` -> `backend:seed` -> `backend:dashboard` -> `backend:flows`.
+Setup order on a fresh stack: `backend:up` -> `backend:schema:apply` -> `backend:permissions` -> `backend:seed` -> `backend:dashboard` -> `backend:flows` -> `backend:review`.
 
 ```bash
 npm run backend:permissions   # reads ADMIN_EMAIL / ADMIN_PASSWORD / DIRECTUS_PORT from .env
@@ -63,9 +63,9 @@ npm run backend:permissions   # reads ADMIN_EMAIL / ADMIN_PASSWORD / DIRECTUS_PO
 
 | Role | Can do |
 |---|---|
-| Public (no login) | Read active cafeterias and their corners, published menus, published dishes with their approved translations, ingredients and allergens, plus the reference vocabularies. Files used as the photo of a published dish (`/assets/<id>`, fields `id`, `type`, `width`, `height`). Create `scan_event` (fields `cafeteria_id`, `lang`, `entry` only). Nothing else. |
+| Public (no login) | Read active cafeterias and their corners, published menus, published dishes with their approved translations, ingredients and allergens, plus the reference vocabularies. Files used as the photo of a published dish (`/assets/<id>`, fields `id`, `type`, `width`, `height`). No direct write anywhere: scans go through `POST /du/scans` (BE-21). Nothing else. |
 | Staff | Create/read/update menus (`daily_menu`, `menu_item`), dishes, ingredients, junction rows and corners; delete only `menu_item` and junction rows; add and edit draft translations only (cannot set `approved`); upload dish photos; read `scan_event`. No delete on `daily_menu`, `dish`, `ingredient`, `allergen`; allergen and diet tag vocabularies are read-only. |
-| Reviewer | Read dishes and translations; update translations (`name`, `description`, `status`, including `approved`). |
+| Reviewer | Read dishes and translations (drafts included); update translations (`name`, `description`, `status`, including `approved`; the audit stamp is added by the hook). Nothing else: no create/delete, no write on dishes or any other collection. See "Translation review". |
 | Admin | Everything (built-in). |
 
 Staff and Reviewer have app access, no admin access. `scan_event.created_at` is set by the database (`DEFAULT CURRENT_TIMESTAMP`, not null) and cannot be written by the public.
@@ -75,8 +75,25 @@ Notes:
 - If the script fails midway, re-run it. New rows are created before old ones are deleted, so there is never a moment without permissions.
 - The ingredient vocabulary (`ingredient`, `ingredient_diet_tag`) is public by design: it is reference data, not tied to a dish status.
 - Directus filters cannot enforce relations across rows. A published menu must never contain a draft dish; the public `menu_item` filter hides such items, and the BE-05 `du-guards` hooks prevent it.
-- Rate limiting for anonymous `scan_event` writes is a BE-15 (deployment) item.
+- Rate limiting for anonymous `POST /du/scans` is a BE-15 (deployment) item.
 - `dish.verified_by` must hold a role name (for example "Cafeteria staff"), not a personal name (BR8).
+
+## Translation review (BE-16, BR7)
+
+AI-drafted translations stay `draft` and invisible to students until a Reviewer approves them (user-flows Flow 7, screen M3).
+
+```bash
+npm run backend:review   # after backend:permissions; idempotent
+```
+
+- **Reviewer views:** the script adds the audit fields to `dish_translation` if missing (migration for an older database; a fresh `schema:apply` already has them) and creates Directus presets for the Reviewer role: the default view of `dish_translation` shows `status = draft`, plus bookmarks "Review: all drafts" and "Review: <language> drafts" for every non-Korean language in `languages.json`. Re-run it after adding a language.
+- **Approve:** open a draft, edit the text if needed, set `status` to `approved`. Audit fields `reviewed_by` (acting user) and `reviewed_at` are stamped by the `du-guards` hook (`dist/review.js`, pure functions with unit tests in `directus/test/review.test.mjs`). They are read-only in the admin UI, and any request that contains them is refused with 400, for every role including Admin.
+- **Reject:** the spec has only `draft` and `approved` (no `rejected` status). A rejected translation simply stays `draft`: the Reviewer corrects the text (or leaves it for Staff to rewrite). Unapproving (`approved` -> `draft`) is allowed and clears the stamp.
+- **Text never changes after approval without review:** changing `name` or `description` of an `approved` translation sets it back to `draft` and clears the stamp, whatever `status` the request says. Re-sending identical text changes nothing. The approved English translation of a published dish stays protected (BR1): editing its text is refused ("Unpublish the dish first"), because it would silently remove the translation the dish needs.
+- **Roles:** Staff can only create and edit drafts (cannot set `approved`); Reviewer updates `name`, `description`, `status` and the two stamp fields (the stamp is added by the hook after its own check, and Directus validates the final payload, so the role needs them); only Admin can edit other fields. Reviewers have no write access to dishes.
+- **Public never sees drafts:** the Public policy reads `dish_translation` only where `status = approved` and the dish is published, and the `/du/*` endpoints filter `status = approved` in SQL. Tests: `directus/test/review.test.mjs` (permission definitions in `directus/scripts/permissions-def.mjs`) and `directus/test/handlers.test.mjs`.
+- Batch updates of translations in different review states with one payload are refused ("update them one at a time").
+- Spec gap: `reviewed_by` and `reviewed_at` are not yet in `product/data-specification.md`.
 
 ## Dish photos (BE-19)
 
@@ -95,7 +112,7 @@ Add `&fit=cover&height=300` for a fixed crop and `&quality=80` to tune size. Use
 
 ## Scan analytics (BE-12)
 
-Students' phones create one `scan_event` per visit (`POST /items/scan_event` with `cafeteria_id`, `lang`, `entry`; anonymous). Extra fields (for example `created_at`) are rejected with 403, a language outside `languages.json` or an entry other than `qr`/`direct` with 400, and anonymous `GET /items/scan_event` returns 403. `created_at` is set by the database.
+Students' phones create one `scan_event` per visit through `POST /du/scans` with `{"code":"main-hall","lang":"en","entry":"qr"}` (anonymous, BE-21). The endpoint resolves the code of an active cafeteria to `cafeteria_id` and stores only cafeteria, language and entry: 204 on success, 400 for a malformed code, a language outside `languages.json` or an entry other than `qr`/`direct`, 404 for an unknown or inactive cafeteria. Extra body fields are ignored. There is no public permission on `/items/scan_event` (read or create). Migration for a database set up before BE-21: re-run `npm run backend:permissions` (it creates the new rule set, then deletes the old rows; checked live: the old `POST /items/scan_event` goes from 204 to 403). The endpoint expects a JSON body (`Content-Type: application/json`); a `text/plain` body such as `navigator.sendBeacon` with a string is answered 400 and not stored.
 
 BR8: the table has no IP, device or user-agent column. Directus would still record IP and user agent of every request in `directus_activity` (and a copy of the item in `directus_revisions`), so `scan_event` has `accountability: null` (no activity, no revisions; set in `create-schema.mjs` and in the snapshot). Migration for a database that already received scans before this change: `DELETE FROM directus_activity WHERE collection = 'scan_event';` (revisions cascade).
 
@@ -104,7 +121,7 @@ Dashboard: `npm run backend:dashboard` creates the Insights dashboard "Scans" (i
 Quick check on a running stack (CAF = any cafeteria id):
 
 ```bash
-curl -s -o /dev/null -w '%{http_code}\n' -XPOST localhost:8055/items/scan_event -H 'content-type: application/json' -d '{"cafeteria_id":"CAF","lang":"en","entry":"qr"}'   # 204
+curl -s -o /dev/null -w '%{http_code}\n' -XPOST localhost:8055/du/scans -H 'content-type: application/json' -d '{"code":"main-hall","lang":"en","entry":"qr"}'   # 204
 curl -s -o /dev/null -w '%{http_code}\n' localhost:8055/items/scan_event                                                                          # 403
 ```
 
@@ -140,6 +157,16 @@ Not covered: rows written straight into PostgreSQL, and deleting a dish (which c
 
 Reload after editing the extension: with `EXTENSIONS_AUTO_RELOAD=true` (default in `.env.example`) Directus reloads on file change; otherwise `docker compose restart directus`. Loaded extensions are listed in `docker compose logs directus` ("Loaded extensions: directus-extension-du-guards").
 
+## Web app against this backend (BE-21)
+
+`npm run dev -w @du-menu-scan/web` always uses mock fixtures. To use a running Directus:
+
+```bash
+VITE_API_URL=http://localhost:8055 npm run dev:live -w @du-menu-scan/web
+```
+
+`CORS_ORIGIN` must contain the web origin (default `http://localhost:5173`) and `PUBLIC_URL` must be the Directus address the browser can reach, because photo URLs are built from it.
+
 ## Public read endpoints (`du-menu-endpoint`, BE-11 and BE-20)
 
 Four GET routes, all without login, all answering `{ "data": ... }` with `Cache-Control: public, max-age=60`: `/du/menu/{code}/today` (MenuView, below), `/du/cafeterias` (active cafeterias, `CafeteriaView[]` sorted by code), `/du/cafeterias/{code}` (404 `CAFETERIA_NOT_FOUND` if unknown or inactive) and `/du/dishes/{id}` (`DishView`, same mapping as the menu; published dishes and approved translations only; a draft, unknown or malformed id is 404 `DISH_NOT_FOUND`). Code: `dist/handlers.js` (routes), `dist/map.js` (mapping). Tests: `directus/test/handlers.test.mjs` uses a stub knex and asserts the safety filters (`is_active`, `status=published`, `status=approved`), so removing one fails the test.
@@ -162,7 +189,7 @@ curl -s localhost:8055/du/dishes/<dish-uuid>
 - Unknown or inactive cafeteria code: 404 `{"errors":[{"message":"Cafeteria not found","extensions":{"code":"CAFETERIA_NOT_FOUND"}}]}` (the client maps it to `null`).
 - No published menu for that date/meal, or no published dish left: 200 with `status: "empty"`, `corners: []`. `closed` is never returned: the schema has no closed flag (spec gap).
 - Only published menus and dishes and approved translations are returned. The extension reads the database with knex (Directus permissions do not apply), so every query filters explicitly on `is_active`, `status=published` and `status=approved`; the mapper filters again (`dist/map.js`, unit tests in `directus/test/today-menu.test.mjs`).
-- Names are `{ ko, ...approved languages }`; the client falls back en -> ko (BR2). `dietTags` = union of ingredient tags and the stored derived tags. `verifiedAt` and `allergensConfirmed` pass through unchanged (never upgraded). `photoUrl` is `null` until the public role may read `directus_files`.
+- Names are `{ ko, ...approved languages }`; the client falls back en -> ko (BR2). `dietTags` = union of ingredient tags and the stored derived tags. `verifiedAt` and `allergensConfirmed` pass through unchanged (never upgraded). `photoUrl` is `<PUBLIC_URL>/assets/<file id>?format=webp&width=800` for a dish with a photo (readable by the public through BE-19), otherwise `null`; `PUBLIC_URL` must be the address phones use to reach Directus (BE-21).
 - `Cache-Control: public, max-age=60`. Size: about 1.5 KB for a 1-dish menu and about 29 KB for 4 corners x 6 dishes with 5 ingredients and 3 allergens each (4 languages on ingredients; limit 100 KB).
 
 ```bash
@@ -174,7 +201,8 @@ curl -s "localhost:8055/du/menu/main-hall/today?date=2026-11-25&meal=dinner"
 
 - `directus/extensions/` mounted into Directus (custom endpoints, hooks); `du-guards/` is the integrity hook above, `du-menu-endpoint/` the public read endpoints (below).
 - `directus/snapshots/schema.yaml` schema snapshot (collections, fields, relations).
-- `directus/scripts/create-permissions.mjs` roles, policies and permissions (idempotent).
+- `directus/scripts/create-permissions.mjs` roles, policies and permissions (idempotent); the rules themselves are in `permissions-def.mjs`.
+- `directus/scripts/create-review-workflow.mjs` Reviewer views and audit fields (BE-16, idempotent).
 - `directus/seed/*.csv` reference data; `directus/scripts/import-seed.mjs` imports it (`seed-lib.mjs` holds the CSV parser).
 - `directus/scripts/create-schema.mjs` builds the schema on an empty Directus through the REST API; the snapshot is exported from the result.
 

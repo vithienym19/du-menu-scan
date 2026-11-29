@@ -52,7 +52,10 @@ export function Header({ title, showBack = true, onBack }: HeaderProps) {
             <div className="w-11 shrink-0" aria-hidden="true" />
           )}
 
-          <h1 className="min-w-0 flex-1 truncate text-center text-xl font-bold text-ink">
+          <h1
+            tabIndex={-1}
+            className="min-w-0 flex-1 truncate text-center text-xl font-bold text-ink focus:outline-none"
+          >
             {title}
           </h1>
 

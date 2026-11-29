@@ -64,6 +64,18 @@ export function toCafeteriaView(c) {
  * Rows are pre-filtered by the endpoint (published dishes, approved translations); the mapper
  * filters again on the same flags, so a mistake in one place cannot leak a draft.
  */
+const FILE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Public URL of a published dish photo (BE-19 permission: only photos of published dishes are
+ * readable). WebP, 800 px wide: sharp on S3, still small on S2 cards. null when there is no photo
+ * or no public base URL.
+ */
+export function photoUrl(fileId, assetBase) {
+  if (typeof fileId !== "string" || !FILE_ID_RE.test(fileId) || !assetBase) return null;
+  return `${String(assetBase).replace(/\/+$/, "")}/assets/${fileId}?format=webp&width=800`;
+}
+
 export function toDishView(dish, rel) {
   const name = { ko: str(dish.name_ko) };
   const description = {};
@@ -103,7 +115,7 @@ export function toDishView(dish, rel) {
   const view = {
     id: dish.id,
     name,
-    photoUrl: null, // public role has no access to directus_files yet (see directus/README.md)
+    photoUrl: photoUrl(dish.photo, rel?.assetBase),
     // Unknown spice must fail towards the strict side (BR6): treat it as the hottest level.
     spiceLevel: Number.isInteger(dish.spice_level) ? dish.spice_level : 4,
     ingredients,
