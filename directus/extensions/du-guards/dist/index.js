@@ -20,6 +20,8 @@ const reject = (reason) => {
   throw new InvalidPayloadError(reason);
 };
 
+import { assertNoHandAudit, reviewOnCreate, reviewOnUpdateMany } from "./review.js";
+
 const keysOf = (meta) => meta.keys ?? (meta.key !== undefined ? [meta.key] : []);
 const has = (obj, k) => obj != null && Object.prototype.hasOwnProperty.call(obj, k);
 const nonEmpty = (v) => typeof v === "string" && v.trim() !== "";
@@ -284,10 +286,19 @@ export default ({ filter, action }) => {
     return payload;
   });
 
-  filter("dish_translation.items.update", async (payload, meta, { database }) => {
+  // translation review (BE-16, BR7): audit stamp, text edit of an approved row -> draft
+  filter("dish_translation.items.create", async (payload, _meta, { accountability }) => {
+    assertNoHandAudit(payload, reject);
+    return reviewOnCreate(payload, { user: accountability?.user, now: new Date().toISOString() });
+  });
+  filter("dish_translation.items.update", async (payload, meta, { database, accountability }) => {
+    assertNoHandAudit(payload, reject);
     const rows = await database("dish_translation").whereIn("id", meta.keys ?? []);
-    await guardTranslationLoss(database, rows, payload);
-    return payload;
+    const ctx = { user: accountability?.user, now: new Date().toISOString() };
+    const next = reviewOnUpdateMany(rows, payload, ctx, reject);
+    // after the review rule: an approved en text edit of a published dish is refused (BR1)
+    await guardTranslationLoss(database, rows, next);
+    return next;
   });
   filter("dish_translation.items.delete", async (keys, meta, { database }) => {
     const rows = await database("dish_translation").whereIn("id", meta.keys ?? keys);

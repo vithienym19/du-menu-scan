@@ -2362,6 +2362,89 @@ fields:
       has_auto_increment: false
       foreign_key_table: null
       foreign_key_column: null
+  - collection: dish_translation
+    field: reviewed_by
+    type: uuid
+    meta:
+      collection: dish_translation
+      conditions: null
+      display: null
+      display_options: null
+      field: reviewed_by
+      group: null
+      hidden: false
+      interface: select-dropdown-m2o
+      note: Set automatically when the translation is approved
+      options:
+        template: '{{first_name}} {{last_name}}'
+      readonly: true
+      required: false
+      searchable: true
+      sort: 8
+      special:
+        - m2o
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: reviewed_by
+      table: dish_translation
+      data_type: uuid
+      default_value: null
+      max_length: null
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: true
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: directus_users
+      foreign_key_column: id
+  - collection: dish_translation
+    field: reviewed_at
+    type: timestamp
+    meta:
+      collection: dish_translation
+      conditions: null
+      display: null
+      display_options: null
+      field: reviewed_at
+      group: null
+      hidden: false
+      interface: datetime
+      note: Set automatically when the translation is approved
+      options: null
+      readonly: true
+      required: false
+      searchable: true
+      sort: 9
+      special:
+        - cast-timestamp
+      translations: null
+      validation: null
+      validation_message: null
+      width: full
+    schema:
+      name: reviewed_at
+      table: dish_translation
+      data_type: timestamp with time zone
+      default_value: null
+      max_length: null
+      numeric_precision: null
+      numeric_scale: null
+      is_nullable: true
+      is_unique: false
+      is_indexed: false
+      is_primary_key: false
+      is_generated: false
+      generation_expression: null
+      has_auto_increment: false
+      foreign_key_table: null
+      foreign_key_column: null
   - collection: ingredient
     field: id
     type: uuid
@@ -3268,6 +3351,27 @@ relations:
       constraint_name: dish_translation_dish_id_foreign
       on_update: NO ACTION
       on_delete: CASCADE
+  - collection: dish_translation
+    field: reviewed_by
+    related_collection: directus_users
+    meta:
+      junction_field: null
+      many_collection: dish_translation
+      many_field: reviewed_by
+      one_allowed_collections: null
+      one_collection: directus_users
+      one_collection_field: null
+      one_deselect_action: nullify
+      one_field: null
+      sort_field: null
+    schema:
+      table: dish_translation
+      column: reviewed_by
+      foreign_key_table: directus_users
+      foreign_key_column: id
+      constraint_name: dish_translation_reviewed_by_foreign
+      on_update: NO ACTION
+      on_delete: SET NULL
   - collection: ingredient_diet_tag
     field: ingredient_id
     related_collection: ingredient

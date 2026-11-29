@@ -53,7 +53,7 @@ Notes: relation fields keep the spec names (`dish_id`, `ingredient_id`, ...). De
 
 ## Roles and permissions
 
-Setup order on a fresh stack: `backend:up` -> `backend:schema:apply` -> `backend:permissions` -> `backend:seed` -> `backend:dashboard` -> `backend:flows`.
+Setup order on a fresh stack: `backend:up` -> `backend:schema:apply` -> `backend:permissions` -> `backend:seed` -> `backend:dashboard` -> `backend:flows` -> `backend:review`.
 
 ```bash
 npm run backend:permissions   # reads ADMIN_EMAIL / ADMIN_PASSWORD / DIRECTUS_PORT from .env
@@ -65,7 +65,7 @@ npm run backend:permissions   # reads ADMIN_EMAIL / ADMIN_PASSWORD / DIRECTUS_PO
 |---|---|
 | Public (no login) | Read active cafeterias and their corners, published menus, published dishes with their approved translations, ingredients and allergens, plus the reference vocabularies. Files used as the photo of a published dish (`/assets/<id>`, fields `id`, `type`, `width`, `height`). Create `scan_event` (fields `cafeteria_id`, `lang`, `entry` only). Nothing else. |
 | Staff | Create/read/update menus (`daily_menu`, `menu_item`), dishes, ingredients, junction rows and corners; delete only `menu_item` and junction rows; add and edit draft translations only (cannot set `approved`); upload dish photos; read `scan_event`. No delete on `daily_menu`, `dish`, `ingredient`, `allergen`; allergen and diet tag vocabularies are read-only. |
-| Reviewer | Read dishes and translations; update translations (`name`, `description`, `status`, including `approved`). |
+| Reviewer | Read dishes and translations (drafts included); update translations (`name`, `description`, `status`, including `approved`; the audit stamp is added by the hook). Nothing else: no create/delete, no write on dishes or any other collection. See "Translation review". |
 | Admin | Everything (built-in). |
 
 Staff and Reviewer have app access, no admin access. `scan_event.created_at` is set by the database (`DEFAULT CURRENT_TIMESTAMP`, not null) and cannot be written by the public.
@@ -77,6 +77,23 @@ Notes:
 - Directus filters cannot enforce relations across rows. A published menu must never contain a draft dish; the public `menu_item` filter hides such items, and the BE-05 `du-guards` hooks prevent it.
 - Rate limiting for anonymous `scan_event` writes is a BE-15 (deployment) item.
 - `dish.verified_by` must hold a role name (for example "Cafeteria staff"), not a personal name (BR8).
+
+## Translation review (BE-16, BR7)
+
+AI-drafted translations stay `draft` and invisible to students until a Reviewer approves them (user-flows Flow 7, screen M3).
+
+```bash
+npm run backend:review   # after backend:permissions; idempotent
+```
+
+- **Reviewer views:** the script adds the audit fields to `dish_translation` if missing (migration for an older database; a fresh `schema:apply` already has them) and creates Directus presets for the Reviewer role: the default view of `dish_translation` shows `status = draft`, plus bookmarks "Review: all drafts" and "Review: <language> drafts" for every non-Korean language in `languages.json`. Re-run it after adding a language.
+- **Approve:** open a draft, edit the text if needed, set `status` to `approved`. Audit fields `reviewed_by` (acting user) and `reviewed_at` are stamped by the `du-guards` hook (`dist/review.js`, pure functions with unit tests in `directus/test/review.test.mjs`). They are read-only in the admin UI, and any request that contains them is refused with 400, for every role including Admin.
+- **Reject:** the spec has only `draft` and `approved` (no `rejected` status). A rejected translation simply stays `draft`: the Reviewer corrects the text (or leaves it for Staff to rewrite). Unapproving (`approved` -> `draft`) is allowed and clears the stamp.
+- **Text never changes after approval without review:** changing `name` or `description` of an `approved` translation sets it back to `draft` and clears the stamp, whatever `status` the request says. Re-sending identical text changes nothing. The approved English translation of a published dish stays protected (BR1): editing its text is refused ("Unpublish the dish first"), because it would silently remove the translation the dish needs.
+- **Roles:** Staff can only create and edit drafts (cannot set `approved`); Reviewer updates `name`, `description`, `status` and the two stamp fields (the stamp is added by the hook after its own check, and Directus validates the final payload, so the role needs them); only Admin can edit other fields. Reviewers have no write access to dishes.
+- **Public never sees drafts:** the Public policy reads `dish_translation` only where `status = approved` and the dish is published, and the `/du/*` endpoints filter `status = approved` in SQL. Tests: `directus/test/review.test.mjs` (permission definitions in `directus/scripts/permissions-def.mjs`) and `directus/test/handlers.test.mjs`.
+- Batch updates of translations in different review states with one payload are refused ("update them one at a time").
+- Spec gap: `reviewed_by` and `reviewed_at` are not yet in `product/data-specification.md`.
 
 ## Dish photos (BE-19)
 
@@ -174,7 +191,8 @@ curl -s "localhost:8055/du/menu/main-hall/today?date=2026-11-25&meal=dinner"
 
 - `directus/extensions/` mounted into Directus (custom endpoints, hooks); `du-guards/` is the integrity hook above, `du-menu-endpoint/` the public read endpoints (below).
 - `directus/snapshots/schema.yaml` schema snapshot (collections, fields, relations).
-- `directus/scripts/create-permissions.mjs` roles, policies and permissions (idempotent).
+- `directus/scripts/create-permissions.mjs` roles, policies and permissions (idempotent); the rules themselves are in `permissions-def.mjs`.
+- `directus/scripts/create-review-workflow.mjs` Reviewer views and audit fields (BE-16, idempotent).
 - `directus/seed/*.csv` reference data; `directus/scripts/import-seed.mjs` imports it (`seed-lib.mjs` holds the CSV parser).
 - `directus/scripts/create-schema.mjs` builds the schema on an empty Directus through the REST API; the snapshot is exported from the result.
 
