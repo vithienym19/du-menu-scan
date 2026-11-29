@@ -28,18 +28,13 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 
 import { AppShell } from "../components/AppShell";
 import { IconRow } from "../components/IconRow";
+import { OfflineBanner } from "../components/OfflineBanner";
 import { SpiceMeter } from "../components/SpiceMeter";
 import { WarningBadge } from "../components/WarningBadge";
 import { api } from "../lib/api";
+import { findCachedDish, isValidIsoDate } from "../lib/menuCache";
 import { usePrefs, useRequireOnboarding } from "../lib/prefs";
-
-function isValidIsoDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return false;
-  }
-  const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
-}
+import { useOnlineStatus } from "../lib/useOnlineStatus";
 
 function formatIsoDate(isoDate: string, lang: Language): string {
   const trimmed = isoDate.trim();
@@ -260,6 +255,7 @@ export function DishDetailPage() {
   const location = useLocation();
   const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null);
   const prefs = usePrefs();
+  const isOnline = useOnlineStatus();
   useRequireOnboarding();
 
   const currentLang: Language = isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
@@ -272,6 +268,25 @@ export function DishDetailPage() {
     queryFn: () => api.getDish(trimmedDishId),
     enabled: Boolean(trimmedDishId),
   });
+
+  const cachedMatch = trimmedDishId ? findCachedDish(trimmedDishId, validDateParam) : null;
+  const isExplicitNotFound =
+    !trimmedDishId ||
+    (!dishQuery.isPending && !dishQuery.isError && dishQuery.data === null && isOnline);
+
+  let dish: DishView | null = null;
+  let showOfflineBanner = false;
+  let offlineMenuDate: string | null = validDateParam;
+
+  if (dishQuery.data) {
+    dish = dishQuery.data;
+    showOfflineBanner = !isOnline || dishQuery.isError;
+    offlineMenuDate = validDateParam ?? cachedMatch?.menuDate ?? null;
+  } else if (!isExplicitNotFound && (!isOnline || dishQuery.isError) && cachedMatch) {
+    dish = cachedMatch.dish;
+    showOfflineBanner = true;
+    offlineMenuDate = cachedMatch.menuDate;
+  }
 
   const handleBackToMenu = () => {
     const from = (location.state as { from?: string } | null)?.from;
@@ -287,7 +302,7 @@ export function DishDetailPage() {
     navigate(-1);
   };
 
-  if (trimmedDishId && dishQuery.isPending) {
+  if (trimmedDishId && !dish && dishQuery.isPending && isOnline) {
     return (
       <AppShell title={t("dish.description")}>
         <DishDetailSkeleton />
@@ -295,7 +310,7 @@ export function DishDetailPage() {
     );
   }
 
-  if (trimmedDishId && dishQuery.isError) {
+  if (trimmedDishId && !dish && (dishQuery.isError || !isOnline)) {
     return (
       <AppShell title={t("dish.description")}>
         <div className="space-y-4">
@@ -304,7 +319,9 @@ export function DishDetailPage() {
             className="rounded-md border border-line bg-surface p-4 shadow-card"
           >
             <h2 className="text-lg font-bold text-ink">{t("menu.errorTitle")}</h2>
-            <p className="mt-1 text-base text-ink-muted">{t("menu.errorBody")}</p>
+            <p className="mt-1 text-base text-ink-muted">
+              {isOnline ? t("menu.errorBody") : t("menu.offline")}
+            </p>
             <button
               type="button"
               onClick={() => void dishQuery.refetch()}
@@ -327,9 +344,7 @@ export function DishDetailPage() {
     );
   }
 
-  const dish = dishQuery.data;
-
-  if (!trimmedDishId || !dish) {
+  if (!trimmedDishId || !dish || isExplicitNotFound) {
     return (
       <AppShell title={t("dish.description")}>
         <div className="space-y-4">
@@ -388,6 +403,14 @@ export function DishDetailPage() {
   return (
     <AppShell title={localizedName.text}>
       <article className="space-y-4 pb-6">
+        {showOfflineBanner ? (
+          <OfflineBanner
+            menuDate={offlineMenuDate}
+            lang={currentLang}
+            onRetry={dishQuery.isError ? () => void dishQuery.refetch() : undefined}
+          />
+        ) : null}
+
         <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-card">
           <div className="aspect-[4/3] w-full bg-surface-muted">
             {showPhoto && dish.photoUrl ? (

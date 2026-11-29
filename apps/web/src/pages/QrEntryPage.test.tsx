@@ -1,4 +1,4 @@
-import { createApi, DEFAULT_PREFS } from "@du-menu-scan/shared";
+import { createApi, DEFAULT_PREFS, fixtureMenus } from "@du-menu-scan/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../App";
 import { api } from "../lib/api";
 import { changeAppLanguage } from "../lib/i18n";
+import { writeCachedMenu } from "../lib/menuCache";
 import { PREFS_STORAGE_KEY, readPrefs } from "../lib/prefs";
 
 function LocationDisplay() {
@@ -252,5 +253,27 @@ describe("UI-04 S1 QR entry route", () => {
     });
 
     expect(api.logScan).toHaveBeenCalledTimes(1);
+  });
+
+  it("redirects offline onboarded visitor to today's cached menu when cafeteria menu was previously cached", async () => {
+    window.localStorage.setItem(
+      PREFS_STORAGE_KEY,
+      JSON.stringify({ ...DEFAULT_PREFS, onboarded: true }),
+    );
+    writeCachedMenu("main-hall", fixtureMenus["main-hall"]!);
+    Object.defineProperty(window.navigator, "onLine", { value: false, configurable: true });
+    vi.spyOn(api, "getCafeteria").mockReturnValue(new Promise(() => {}));
+    vi.spyOn(api, "getTodayMenu").mockReturnValue(new Promise(() => {}));
+
+    try {
+      renderWithQuery("/r/main-hall");
+
+      await waitFor(() => {
+        expect(screen.getByTestId("location")).toHaveTextContent("/r/main-hall/today");
+      });
+      expect(api.logScan).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    }
   });
 });

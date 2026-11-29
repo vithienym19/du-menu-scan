@@ -7,13 +7,16 @@ import { useNavigate, useParams } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
 import { CafeteriaList } from "../components/CafeteriaList";
 import { api } from "../lib/api";
+import { readCachedMenu } from "../lib/menuCache";
 import { readPrefsWithMeta } from "../lib/prefs";
+import { useOnlineStatus } from "../lib/useOnlineStatus";
 
 export function QrEntryPage() {
   const { t, i18n } = useTranslation();
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const loggedCodeRef = useRef<string | null>(null);
+  const isOnline = useOnlineStatus();
 
   const currentLang: Language = isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;
   const trimmedCode = code?.trim() ?? "";
@@ -24,15 +27,23 @@ export function QrEntryPage() {
     enabled: Boolean(trimmedCode),
   });
 
+  const cachedCafeteria =
+    !isOnline && trimmedCode ? (readCachedMenu(trimmedCode)?.cafeteria ?? null) : null;
+  const resolvedCafeteria = cafeteriaQuery.data ?? cachedCafeteria;
+
   const isInvalidCode =
     !trimmedCode ||
-    (!cafeteriaQuery.isPending && !cafeteriaQuery.isError && cafeteriaQuery.data === null);
+    (!resolvedCafeteria &&
+      !cafeteriaQuery.isPending &&
+      !cafeteriaQuery.isError &&
+      cafeteriaQuery.data === null &&
+      isOnline);
 
   useEffect(() => {
-    const cafeteria = cafeteriaQuery.data;
+    const cafeteria = resolvedCafeteria;
     if (!cafeteria) return;
 
-    if (loggedCodeRef.current !== cafeteria.code) {
+    if (isOnline && loggedCodeRef.current !== cafeteria.code) {
       loggedCodeRef.current = cafeteria.code;
       void api
         .logScan({
@@ -51,9 +62,9 @@ export function QrEntryPage() {
         ? `/settings?next=${encodeURIComponent(todayPath)}`
         : `/welcome?next=${encodeURIComponent(todayPath)}`;
     navigate(target, { replace: true });
-  }, [cafeteriaQuery.data, currentLang, navigate]);
+  }, [resolvedCafeteria, isOnline, currentLang, navigate]);
 
-  if (trimmedCode && cafeteriaQuery.isError) {
+  if (trimmedCode && !resolvedCafeteria && (cafeteriaQuery.isError || !isOnline)) {
     return (
       <AppShell title={t("common.appName")} showBack={false}>
         <section role="alert" className="rounded-md border border-line bg-surface p-4 shadow-card">

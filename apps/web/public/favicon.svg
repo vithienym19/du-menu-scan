@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DU-Menu Scan">
+  <!-- Brand token #1F4FD1 and surface token #FFFFFF from packages/shared/src/design/theme.css -->
+  <rect width="512" height="512" rx="112" fill="#1F4FD1" />
+  <!-- QR viewfinder corners -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M112 184 V128 Q112 112 128 112 H184" />
+    <path d="M328 112 H384 Q400 112 400 128 V184" />
+    <path d="M112 328 V384 Q112 400 128 400 H184" />
+    <path d="M328 400 H384 Q400 400 400 384 V328" />
+  </g>
+  <!-- Cafeteria bowl + steam emblem -->
+  <path d="M168 264 H344 A88 88 0 0 1 168 264 Z" fill="#FFFFFF" />
+  <rect x="210" y="346" width="92" height="18" rx="9" fill="#EAF0FF" />
+  <g fill="none" stroke="#EAF0FF" stroke-width="20" stroke-linecap="round">
+    <path d="M212 222 Q212 192 226 180" />
+    <path d="M256 218 Q256 184 270 172" />
+    <path d="M300 222 Q300 192 314 180" />
+  </g>
+</svg>

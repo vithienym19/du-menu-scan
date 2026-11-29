@@ -2,6 +2,7 @@ import {
   createApi,
   DEFAULT_PREFS,
   fixtureDishes,
+  fixtureMenus,
   type DishView,
   type Prefs,
 } from "@du-menu-scan/shared";
@@ -14,6 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../App";
 import { api } from "../lib/api";
 import { changeAppLanguage } from "../lib/i18n";
+import { writeCachedMenu } from "../lib/menuCache";
 import { PREFS_STORAGE_KEY, writePrefs } from "../lib/prefs";
 
 function LocationDisplay() {
@@ -380,5 +382,48 @@ describe("UI-07 S3 Dish detail (safety-critical)", () => {
     expect(
       within(avoidBanner).getByText("Contains Pork — you chose to avoid it"),
     ).toBeInTheDocument();
+  });
+
+  it("renders cached dish details with offline banner and safety footer when starting offline after visiting S2", () => {
+    writeCachedMenu("main-hall", fixtureMenus["main-hall"]!);
+    Object.defineProperty(window.navigator, "onLine", { value: false, configurable: true });
+    vi.spyOn(api, "getDish").mockReturnValue(new Promise(() => {}));
+
+    try {
+      renderDishRoute("/dish/dish-doenjang-jjigae?date=2026-11-25");
+
+      expect(screen.getByTestId("offline-banner")).toHaveTextContent(
+        "You're offline. This menu may be outdated.",
+      );
+      expect(screen.getByRole("heading", { level: 2, name: "된장찌개" })).toBeInTheDocument();
+      expect(screen.getByText("Anchovy broth")).toBeInTheDocument();
+      expect(screen.getByTestId("safety-footer")).toBeVisible();
+    } finally {
+      Object.defineProperty(window.navigator, "onLine", { value: true, configurable: true });
+    }
+  });
+
+  it("falls back to cached dish details with retry button when network fetch fails", async () => {
+    const user = userEvent.setup();
+    writeCachedMenu("main-hall", fixtureMenus["main-hall"]!);
+    vi.spyOn(api, "getDish")
+      .mockRejectedValueOnce(new Error("Network error"))
+      .mockImplementationOnce((id) => mockApi.getDish(id));
+
+    renderDishRoute("/dish/dish-doenjang-jjigae?date=2026-11-25");
+
+    await waitFor(() => {
+      expect(screen.getByTestId("offline-banner")).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole("heading", { level: 2, name: "된장찌개" })).toBeInTheDocument();
+
+    await user.click(
+      within(screen.getByTestId("offline-banner")).getByRole("button", { name: "Try again" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByTestId("offline-banner")).not.toBeInTheDocument();
+    });
   });
 });

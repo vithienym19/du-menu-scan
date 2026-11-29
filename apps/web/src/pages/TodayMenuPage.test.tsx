@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppRoutes } from "../App";
 import { api } from "../lib/api";
 import { changeAppLanguage } from "../lib/i18n";
-import { menuCacheKey, writeCachedMenu } from "../lib/menuCache";
+import { getTodayIsoDate, menuCacheKey, writeCachedMenu } from "../lib/menuCache";
 import { PREFS_STORAGE_KEY, writePrefs } from "../lib/prefs";
 
 function LocationDisplay() {
@@ -412,5 +412,56 @@ describe("UI-06 S2 Today's menu", () => {
         `/settings?next=${encodeURIComponent("/r/main-hall/today")}`,
       );
     });
+  });
+
+  it("notes the saved menu date in the offline banner when the cached menu is from an older date", () => {
+    const olderMenu = structuredClone(fixtureMenus["main-hall"]!);
+    olderMenu.date = "2026-11-20";
+    writeCachedMenu("main-hall", olderMenu);
+    setNavigatorOnline(false);
+    vi.spyOn(api, "getTodayMenu").mockReturnValue(new Promise(() => {}));
+
+    renderMenuRoute(["/r/main-hall/today"]);
+
+    const banner = screen.getByTestId("offline-banner");
+    expect(banner).toHaveTextContent("You're offline. This menu may be outdated.");
+    expect(screen.getByTestId("offline-older-date")).toHaveTextContent(/Nov 20, 2026/);
+  });
+
+  it("omits the older-date note when the offline cached menu matches today's date", () => {
+    const todayMenu = structuredClone(fixtureMenus["main-hall"]!);
+    todayMenu.date = getTodayIsoDate();
+    writeCachedMenu("main-hall", todayMenu);
+    setNavigatorOnline(false);
+    vi.spyOn(api, "getTodayMenu").mockReturnValue(new Promise(() => {}));
+
+    renderMenuRoute(["/r/main-hall/today"]);
+
+    expect(screen.getByTestId("offline-banner")).toHaveTextContent(
+      "You're offline. This menu may be outdated.",
+    );
+    expect(screen.queryByTestId("offline-older-date")).not.toBeInTheDocument();
+  });
+
+  it("never serves a cached menu as current while online and pending", () => {
+    writeCachedMenu("main-hall", fixtureMenus["main-hall"]!);
+    setNavigatorOnline(true);
+    vi.spyOn(api, "getTodayMenu").mockReturnValue(new Promise(() => {}));
+
+    renderMenuRoute(["/r/main-hall/today"]);
+
+    expect(within(screen.getByRole("main")).getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.queryByTestId("dish-card-dish-doenjang-jjigae")).not.toBeInTheDocument();
+  });
+
+  it("ignores a cached entry from another cafeteria when offline", () => {
+    window.localStorage.setItem(menuCacheKey("main-hall"), JSON.stringify(fixtureMenus.dorm!));
+    setNavigatorOnline(false);
+    vi.spyOn(api, "getTodayMenu").mockReturnValue(new Promise(() => {}));
+
+    renderMenuRoute(["/r/main-hall/today"]);
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Something went wrong");
+    expect(screen.queryByTestId("menu-empty-state")).not.toBeInTheDocument();
   });
 });
