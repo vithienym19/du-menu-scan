@@ -276,7 +276,7 @@ export function DishDetailPage() {
   const handleBackToMenu = () => {
     const from = (location.state as { from?: string } | null)?.from;
     if (from) {
-      navigate(from);
+      navigate(from, { state: { restoreScroll: true } });
       return;
     }
     const idx = (window.history.state as { idx?: number } | null)?.idx;

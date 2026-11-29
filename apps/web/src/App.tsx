@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
+import { ScrollManager } from "./components/ScrollManager";
 import { readPrefsWithMeta } from "./lib/prefs";
 import { CafeteriaChooserPage } from "./pages/CafeteriaChooserPage";
 import { DevComponentsPage } from "./pages/DevComponentsPage";
@@ -20,15 +21,18 @@ function RootRoute() {
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<RootRoute />} />
-      <Route path="/welcome" element={<WelcomePage />} />
-      <Route path="/r/:code" element={<QrEntryPage />} />
-      <Route path="/r/:code/today" element={<TodayMenuPage />} />
-      <Route path="/dish/:dishId" element={<DishDetailPage />} />
-      <Route path="/settings" element={<SettingsPage />} />
-      {import.meta.env.DEV && <Route path="/dev/components" element={<DevComponentsPage />} />}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <>
+      <ScrollManager />
+      <Routes>
+        <Route path="/" element={<RootRoute />} />
+        <Route path="/welcome" element={<WelcomePage />} />
+        <Route path="/r/:code" element={<QrEntryPage />} />
+        <Route path="/r/:code/today" element={<TodayMenuPage />} />
+        <Route path="/dish/:dishId" element={<DishDetailPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        {import.meta.env.DEV && <Route path="/dev/components" element={<DevComponentsPage />} />}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
   );
 }
