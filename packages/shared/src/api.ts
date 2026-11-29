@@ -33,14 +33,14 @@ export class ApiError extends Error {
 
 /**
  * Custom Directus endpoints under /du. They return the view types above.
- * Implemented: todayMenu (BE-11), cafeterias, cafeteria and dish (BE-20).
+ * Implemented: todayMenu (BE-11), cafeterias, cafeteria and dish (BE-20), scanEvent (BE-21).
  */
 export const ENDPOINTS = {
   cafeterias: "/du/cafeterias",
   cafeteria: (code: string) => `/du/cafeterias/${encodeURIComponent(code)}`,
   todayMenu: (code: string) => `/du/menu/${encodeURIComponent(code)}/today`,
   dish: (id: string) => `/du/dishes/${encodeURIComponent(id)}`,
-  scanEvent: "/items/scan_event",
+  scanEvent: "/du/scans",
 } as const;
 
 export function createApi(config: ApiConfig): Api {
@@ -80,7 +80,8 @@ function createHttpApi({ baseUrl, fetchImpl = fetch }: ApiConfig): Api {
         await fetchImpl(`${base}${ENDPOINTS.scanEvent}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ cafeteria_code: cafeteriaCode, lang, entry }),
+          // The endpoint resolves the code to cafeteria_id (BE-21); nothing else is sent (BR8).
+          body: JSON.stringify({ code: cafeteriaCode, lang, entry }),
           keepalive: true,
         });
       } catch {

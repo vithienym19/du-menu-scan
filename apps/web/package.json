@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "VITE_USE_MOCK=true vite",
+    "dev:live": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

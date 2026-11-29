@@ -1,4 +1,4 @@
-// du-menu-endpoint handlers (BE-11, BE-20): today menu, cafeterias, dish detail.
+// du-menu-endpoint handlers (BE-11, BE-20, BE-21): today menu, cafeterias, dish detail, scan logging.
 // Pre-shaped views for S1-S3. Reads with the raw knex handle, so Directus
 // permissions do NOT apply: every query below filters explicitly on is_active, status=published
 // (menus, dishes) and status=approved (translations). Never remove those filters.
@@ -8,6 +8,10 @@ const TIME_ZONE = process.env.MENU_TIMEZONE || "Asia/Seoul";
 const MEALS = ["lunch", "dinner"];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const CODE_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Must equal packages/shared/src/languages.json (the container cannot read the repo); a test checks it.
+export const SCAN_LANGS = ["ko", "en", "vi", "zh", "uz", "mn", "ne"];
+export const SCAN_ENTRIES = ["qr", "direct"];
 
 // Errors must never be cached: a 404 for a dish or cafeteria published a minute later would stick.
 const fail = (res, status, code, message) =>
@@ -47,6 +51,7 @@ const DISH_COLUMNS = [
   "allergens_confirmed",
   "verified_at",
   "diet_tags",
+  "photo",
   "status",
 ];
 
@@ -92,7 +97,12 @@ const safe = (what, fn) => async (req, res) => {
 };
 
 /** Builds the route handlers around a knex handle; `clock` is injectable for tests. */
-export function createHandlers(db, clock = () => now(TIME_ZONE)) {
+/**
+ * @param db knex
+ * @param clock () => { date, hour } in the cafeteria time zone
+ * @param options.assetBase public Directus URL used to build photo URLs (env PUBLIC_URL)
+ */
+export function createHandlers(db, clock = () => now(TIME_ZONE), { assetBase = null } = {}) {
   const todayMenu = safe("menu", async (req, res) => {
     const code = String(req.params.code);
     const time = clock();
@@ -139,10 +149,13 @@ export function createHandlers(db, clock = () => now(TIME_ZONE)) {
             .andWhere({ status: "published" })
             .select(...DISH_COLUMNS)
         : [];
-      input.relations = await loadRelations(
-        db,
-        input.dishes.map((d) => d.id),
-      );
+      input.relations = {
+        ...(await loadRelations(
+          db,
+          input.dishes.map((d) => d.id),
+        )),
+        assetBase,
+      };
     }
 
     res.set("Cache-Control", "public, max-age=60");
@@ -176,10 +189,31 @@ export function createHandlers(db, clock = () => now(TIME_ZONE)) {
       .first();
     if (!row || row.status !== "published")
       return fail(res, 404, "DISH_NOT_FOUND", "Dish not found");
-    const relations = await loadRelations(db, [row.id]);
+    const relations = { ...(await loadRelations(db, [row.id])), assetBase };
     res.set("Cache-Control", "public, max-age=60");
     res.json({ data: toDishView(row, relations) });
   });
 
-  return { todayMenu, cafeterias, cafeteria, dish };
+  // POST /du/scans {code, lang, entry} — one anonymous scan_event per visit (BE-12, BE-21).
+  // The phone only knows the cafeteria code; the id is resolved here. Stores nothing but
+  // cafeteria, language and entry (BR8; scan_event has accountability null, and knex writes
+  // create no activity rows either).
+  const scan = safe("scan", async (req, res) => {
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const { code, lang, entry } = body;
+    if (
+      typeof code !== "string" ||
+      !CODE_RE.test(code) ||
+      !SCAN_LANGS.includes(lang) ||
+      !SCAN_ENTRIES.includes(entry)
+    )
+      return fail(res, 400, "INVALID_SCAN", "code, lang and entry are required");
+    const caf = await db("cafeteria").where({ code, is_active: true }).select("id", "is_active").first();
+    if (!caf || caf.is_active !== true)
+      return fail(res, 404, "CAFETERIA_NOT_FOUND", "Cafeteria not found");
+    await db("scan_event").insert({ cafeteria_id: caf.id, lang, entry });
+    res.set("Cache-Control", "no-store").status(204).end();
+  });
+
+  return { todayMenu, cafeterias, cafeteria, dish, scan };
 }

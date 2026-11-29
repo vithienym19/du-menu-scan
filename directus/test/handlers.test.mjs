@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createHandlers } from "../extensions/du-menu-endpoint/dist/handlers.js";
+import { readFileSync } from "node:fs";
+import {
+  SCAN_ENTRIES,
+  SCAN_LANGS,
+  createHandlers,
+} from "../extensions/du-menu-endpoint/dist/handlers.js";
+import { photoUrl } from "../extensions/du-menu-endpoint/dist/map.js";
 
 // Stub knex: records every condition and returns canned rows per table. It does NOT filter,
 // so the tests assert on the recorded conditions: remove a safety filter and a test fails.
@@ -21,6 +27,10 @@ function stubDb(tables) {
         q.conds.push([col, "in", vals]);
         return b;
       },
+      insert(row) {
+        q.inserted = row;
+        return Promise.resolve([]);
+      },
       join: () => b,
       select: () => b,
       first: async () => rows()[0],
@@ -39,7 +49,7 @@ function stubDb(tables) {
   return db;
 }
 
-function call(handler, { params = {}, query = {} } = {}) {
+function call(handler, { params = {}, query = {}, body } = {}) {
   const out = { status: 200, headers: {}, body: undefined };
   const res = {
     status(s) {
@@ -54,8 +64,11 @@ function call(handler, { params = {}, query = {} } = {}) {
       out.body = b;
       return res;
     },
+    end() {
+      return res;
+    },
   };
-  return handler({ params, query }, res).then(() => out);
+  return handler({ params, query, body }, res).then(() => out);
 }
 
 const DISH_ID = "11111111-1111-4111-8111-111111111111";
@@ -175,5 +188,84 @@ describe("GET /du/menu/{code}/today", () => {
       400,
     );
     expect((await call(h, { params: { code: "x" }, query: { meal: "brunch" } })).status).toBe(400);
+  });
+});
+
+describe("POST /du/scans (BE-21)", () => {
+  const caf = { id: "caf-1", code: "main-hall", is_active: true };
+  const scan = (tables, body) => call(createHandlers(stubDb(tables), clock).scan, { body });
+
+  it("resolves the code on an active cafeteria and stores only cafeteria, lang and entry", async () => {
+    const db = stubDb({ cafeteria: [caf] });
+    const r = await call(createHandlers(db, clock).scan, {
+      body: { code: "main-hall", lang: "vi", entry: "qr", ip: "1.2.3.4", created_at: "x" },
+    });
+    expect(r.status).toBe(204);
+    expect(r.headers["Cache-Control"]).toBe("no-store");
+    expect(db.has("cafeteria", ["is_active", "=", true])).toBe(true);
+    const insert = db.queries.find((q) => q.table === "scan_event");
+    expect(insert.inserted).toEqual({ cafeteria_id: "caf-1", lang: "vi", entry: "qr" });
+  });
+
+  it.each([
+    [{}],
+    [{ code: "main-hall", lang: "xx", entry: "qr" }],
+    [{ code: "main-hall", lang: "en", entry: "bot" }],
+    [{ code: "Main Hall", lang: "en", entry: "qr" }],
+    [{ code: ["main-hall"], lang: "en", entry: "qr" }],
+  ])("400 for invalid input %j and nothing stored", async (body) => {
+    const db = stubDb({ cafeteria: [caf] });
+    const r = await call(createHandlers(db, clock).scan, { body });
+    expect(r.status).toBe(400);
+    expect(db.queries.find((q) => q.table === "scan_event")).toBeUndefined();
+  });
+
+  it("404 for an unknown or inactive cafeteria", async () => {
+    expect((await scan({}, { code: "nope", lang: "en", entry: "qr" })).status).toBe(404);
+    const inactive = await scan(
+      { cafeteria: [{ ...caf, is_active: false }] },
+      { code: "main-hall", lang: "en", entry: "qr" },
+    );
+    expect(inactive.status).toBe(404);
+  });
+
+  it("accepts exactly the app languages (packages/shared/src/languages.json)", () => {
+    const shared = JSON.parse(
+      readFileSync(new URL("../../packages/shared/src/languages.json", import.meta.url), "utf8"),
+    ).map((l) => l.code);
+    expect([...SCAN_LANGS].sort()).toEqual([...shared].sort());
+    expect(SCAN_ENTRIES).toEqual(["qr", "direct"]);
+  });
+});
+
+describe("photoUrl (BE-21)", () => {
+  const id = "11111111-2222-4333-8444-555555555555";
+  it("builds a WebP asset URL on the public base", () => {
+    expect(photoUrl(id, "https://api.example.org/")).toBe(
+      `https://api.example.org/assets/${id}?format=webp&width=800`,
+    );
+  });
+  it("is null without a photo, with a malformed id or without a base", () => {
+    expect(photoUrl(null, "https://api.example.org")).toBeNull();
+    expect(photoUrl("../x", "https://api.example.org")).toBeNull();
+    expect(photoUrl(id, null)).toBeNull();
+  });
+  it("is set on dish views when the dish has a photo", async () => {
+    const tables = {
+      dish: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          name_ko: "김치찌개",
+          spice_level: 2,
+          status: "published",
+          photo: id,
+        },
+      ],
+    };
+    const r = await call(
+      createHandlers(stubDb(tables), clock, { assetBase: "https://api.example.org" }).dish,
+      { params: { id: "11111111-1111-4111-8111-111111111111" } },
+    );
+    expect(r.body.data.photoUrl).toBe(`https://api.example.org/assets/${id}?format=webp&width=800`);
   });
 });

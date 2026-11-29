@@ -15,12 +15,6 @@ const EMAIL = process.env.ADMIN_EMAIL;
 const PASSWORD = process.env.ADMIN_PASSWORD;
 if (!EMAIL || !PASSWORD) throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD");
 
-import { readFileSync } from "node:fs";
-
-const LANG_CODES = JSON.parse(
-  readFileSync(new URL("../../packages/shared/src/languages.json", import.meta.url), "utf8"),
-).map((l) => l.code);
-
 let token;
 async function api(method, path, body) {
   const res = await fetch(`${URL_BASE}${path}`, {
@@ -49,7 +43,7 @@ const p = (collection, action, { permissions = null, validation = null, fields =
   fields,
 });
 
-// ---- Public (anonymous): read published data, create scan_event only ----
+// ---- Public (anonymous): read published data only (scans go through POST /du/scans) ----
 const PUBLIC = [
   p("cafeteria", "read", { permissions: eq("is_active", true) }),
   p("corner", "read", { permissions: { cafeteria_id: eq("is_active", true) } }),
@@ -71,12 +65,8 @@ const PUBLIC = [
   p("allergen", "read"),
   p("diet_tag", "read"),
   // BR8: write-only analytics; no read/update/delete
-  p("scan_event", "create", {
-    fields: ["cafeteria_id", "lang", "entry"],
-    validation: {
-      _and: [{ lang: { _in: LANG_CODES } }, { entry: { _in: ["qr", "direct"] } }],
-    },
-  }),
+  // scan_event is written only through POST /du/scans (BE-21), which resolves the cafeteria
+  // code and validates lang/entry; no direct public create.
   // BE-19: only files used as the photo of a published dish (reverse alias dishes_photo on
   // directus_files). Never all files. Minimal fields: enough to serve /assets/<id>.
   p("directus_files", "read", {
