@@ -2,7 +2,7 @@
 
 | Owner | Size | Model | Priority | Stories | Depends on | Status |
 |---|---|---|---|---|---|---|
-| Antigravity (Gemini) | M | argon | P0 | 6.3 | UI-06, UI-07, UI-08 | ☐ Todo |
+| Antigravity (Gemini) | M | argon | P0 | 6.3 | UI-06, UI-07, UI-08 | ✅ 2026-11-30 |
 
 ## Goal
 Protect the main flows from regressions.

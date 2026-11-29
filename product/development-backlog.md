@@ -18,7 +18,7 @@ Priority: **P0** = MVP must-have · **P1** = Phase 2 · **P2** = later. Size: S 
 | 1.1 | As staff, I can create a dish with ingredients, hidden flags, allergens, spice, photo | All fields in `data-specification.md`; cannot publish unless BR1 passes | P0 | M |
 | 1.2 | As the team, we seed ~30 frequent dishes | Seed CSVs imported; each dish verified by the Korean team member | P0 | L |
 | 1.3 ✅ 2026-11-25 | As the system, dish diet tags are derived from ingredients | Adding an ingredient tagged pork makes the dish show 🐷 | P0 | S |
-| 1.4 | As a reviewer, I approve AI translations per language | Only approved translations reach students; fallback per BR2 | P1 | M |
+| 1.4 ✅ 2026-11-30 | As a reviewer, I approve AI translations per language | Only approved translations reach students; fallback per BR2 | P1 | M |
 | 1.5 | As the system, AI drafts translations for new dishes | Directus Flow calls a translation API, saves `source=ai, status=draft` | P1 | M |
 
 ## Epic 2 — Daily menu (staff)

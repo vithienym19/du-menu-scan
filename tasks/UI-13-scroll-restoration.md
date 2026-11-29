@@ -2,7 +2,7 @@
 
 | Owner | Size | Model | Priority | Stories | Depends on | Status |
 |---|---|---|---|---|---|---|
-| Antigravity (Gemini) | S | hydrogen | P0 | 3.4 | UI-06, UI-07 | ☐ Todo |
+| Antigravity (Gemini) | S | hydrogen | P0 | 3.4 | UI-06, UI-07 | ✅ 2026-11-30 |
 
 ## Goal
 Opening a screen starts at its top; going back restores where the student was.

@@ -2,7 +2,7 @@
 
 | Owner | Size | Model | Priority | Stories | Depends on | Status |
 |---|---|---|---|---|---|---|
-| Claude (lead engineer) | S | — | P1 | 1.4, BR7 | BE-04 | ☐ Todo |
+| Claude (lead engineer) | S | — | P1 | 1.4, BR7 | BE-04 | ✅ 2026-11-30 |
 
 ## Goal
 Make AI-drafted translations visible only after human approval.
