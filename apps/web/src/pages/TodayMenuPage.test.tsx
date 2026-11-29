@@ -425,7 +425,26 @@ describe("UI-06 S2 Today's menu", () => {
 
     const banner = screen.getByTestId("offline-banner");
     expect(banner).toHaveTextContent("You're offline. This menu may be outdated.");
-    expect(screen.getByTestId("offline-older-date")).toHaveTextContent(/Nov 20, 2026/);
+    expect(screen.getByTestId("offline-older-date")).toHaveTextContent(
+      "Showing saved menu from Nov 20, 2026.",
+    );
+  });
+
+  it("translates the older-date offline banner using i18n keys", async () => {
+    await changeAppLanguage("ko");
+    const olderMenu = structuredClone(fixtureMenus["main-hall"]!);
+    olderMenu.date = "2026-11-20";
+    writeCachedMenu("main-hall", olderMenu);
+    setNavigatorOnline(false);
+    vi.spyOn(api, "getTodayMenu").mockReturnValue(new Promise(() => {}));
+
+    renderMenuRoute(["/r/main-hall/today"]);
+
+    const banner = screen.getByTestId("offline-banner");
+    expect(banner).toHaveTextContent("오프라인 상태예요. 이 메뉴는 최신이 아닐 수 있어요.");
+    expect(screen.getByTestId("offline-older-date")).toHaveTextContent(
+      /2026년 11월 20일.*저장된 메뉴/,
+    );
   });
 
   it("omits the older-date note when the offline cached menu matches today's date", () => {

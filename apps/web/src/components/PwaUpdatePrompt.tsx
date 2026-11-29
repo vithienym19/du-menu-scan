@@ -35,12 +35,12 @@ export function PwaUpdatePrompt() {
       role="status"
       aria-live="polite"
       data-testid="pwa-update-prompt"
-      className="fixed inset-x-0 bottom-0 z-40 px-4 pb-4"
+      className="bg-canvas px-4 pt-3 pb-2"
     >
-      <div className="mx-auto flex w-full max-w-app items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3 shadow-sheet">
+      <div className="mx-auto flex w-full max-w-app items-center justify-between gap-3 rounded-lg border border-line bg-surface p-3 shadow-card">
         <div className="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
           <RefreshCw size={20} strokeWidth={2} aria-hidden="true" className="shrink-0 text-brand" />
-          <span>{t("pwa.updateAvailable", { defaultValue: "A new version is available." })}</span>
+          <span>{t("pwa.updateAvailable")}</span>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -49,7 +49,7 @@ export function PwaUpdatePrompt() {
             onClick={() => void updateServiceWorker(true)}
             className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-3 text-sm font-semibold text-surface hover:bg-brand-strong"
           >
-            {t("pwa.updateAction", { defaultValue: "Update" })}
+            {t("pwa.updateAction")}
           </button>
           <button
             type="button"

@@ -46,6 +46,7 @@ describe("PwaUpdatePrompt (UI-10)", () => {
 
     const prompt = screen.getByTestId("pwa-update-prompt");
     expect(prompt).toHaveAttribute("role", "status");
+    expect(prompt).not.toHaveClass("fixed");
     expect(prompt).toHaveTextContent("A new version is available.");
 
     const updateBtn = screen.getByRole("button", { name: "Update" });
@@ -57,6 +58,18 @@ describe("PwaUpdatePrompt (UI-10)", () => {
     expect(closeBtn).toHaveClass("min-h-11", "min-w-11");
     await user.click(closeBtn);
     expect(mockSetNeedRefresh).toHaveBeenCalledWith(false);
+  });
+
+  it("renders translated copy from i18n keys when language changes", async () => {
+    mockNeedRefresh = true;
+    await changeAppLanguage("ko");
+
+    render(<PwaUpdatePrompt />);
+
+    const prompt = screen.getByTestId("pwa-update-prompt");
+    expect(prompt).toHaveTextContent("새 버전이 있어요.");
+    expect(screen.getByRole("button", { name: "업데이트" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "닫기" })).toBeInTheDocument();
   });
 
   it("checks for service worker updates when the browser regains connectivity", () => {

@@ -78,35 +78,15 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/du\//, /^\/items\//, /^\/assets\//],
         runtimeCaching: [
           {
-            // Network-first for API/menu requests; never serve a cached menu as current while online.
-            urlPattern: ({ url, request }) =>
+            // Cache-first for same-origin static assets (Pretendard font subsets, styles, scripts).
+            // Never cache cross-origin assets or API responses; lib/menuCache.ts is the only offline data source.
+            urlPattern: ({ sameOrigin, url, request }) =>
+              sameOrigin &&
               request.method === "GET" &&
-              (/^\/du\//.test(url.pathname) ||
-                /^\/items\/(cafeteria|daily_menu|dish)/.test(url.pathname)),
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "du-menu-api-v1",
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24,
-              },
-              cacheableResponse: {
-                statuses: [200],
-              },
-              plugins: [
-                {
-                  cachedResponseWillBeUsed: async ({ cachedResponse }) =>
-                    self.navigator.onLine ? null : (cachedResponse ?? null),
-                },
-              ],
-            },
-          },
-          {
-            // Cache-first for static assets (Pretendard font subsets, styles, scripts).
-            urlPattern: ({ request }) =>
-              request.destination === "font" ||
-              request.destination === "style" ||
-              request.destination === "script",
+              !/^\/(du|items)\//.test(url.pathname) &&
+              (request.destination === "font" ||
+                request.destination === "style" ||
+                request.destination === "script"),
             handler: "CacheFirst",
             options: {
               cacheName: "du-menu-static-v1",
@@ -116,21 +96,6 @@ export default defineConfig({
               },
               cacheableResponse: {
                 statuses: [200],
-              },
-            },
-          },
-          {
-            // Cache-first for dish photos so previously viewed dishes keep photos offline.
-            urlPattern: ({ request }) => request.destination === "image",
-            handler: "CacheFirst",
-            options: {
-              cacheName: "du-menu-images-v1",
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24 * 7,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
               },
             },
           },

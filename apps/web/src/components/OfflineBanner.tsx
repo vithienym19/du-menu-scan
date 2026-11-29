@@ -51,7 +51,6 @@ export function OfflineBanner({ menuDate, lang, onRetry }: OfflineBannerProps) {
             <p data-testid="offline-older-date" className="text-ink-muted">
               {t("menu.offlineOlderDate", {
                 date: formatBannerDate(menuDate, lang),
-                defaultValue: "Showing saved menu from {{date}}.",
               })}
             </p>
           ) : null}
