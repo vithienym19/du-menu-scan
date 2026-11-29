@@ -71,8 +71,9 @@ describe("http api", () => {
     await expect(
       api.logScan({ cafeteriaCode: "a", lang: "vi", entry: "qr" }),
     ).resolves.toBeUndefined();
+    expect(fetchImpl.mock.calls[0]![0]).toBe("https://api.test/du/scans");
     expect(JSON.parse(fetchImpl.mock.calls[0]![1]!.body as string)).toEqual({
-      cafeteria_code: "a",
+      code: "a",
       lang: "vi",
       entry: "qr",
     });
