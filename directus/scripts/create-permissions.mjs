@@ -15,6 +15,8 @@ const EMAIL = process.env.ADMIN_EMAIL;
 const PASSWORD = process.env.ADMIN_PASSWORD;
 if (!EMAIL || !PASSWORD) throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD");
 
+import { PUBLIC, REVIEWER, STAFF } from "./permissions-def.mjs";
+
 let token;
 async function api(method, path, body) {
   const res = await fetch(`${URL_BASE}${path}`, {
@@ -29,114 +31,6 @@ async function api(method, path, body) {
   if (!res.ok) throw new Error(`${method} ${path} -> ${res.status} ${text}`);
   return text ? JSON.parse(text).data : null;
 }
-
-// ---- filters ----
-const eq = (field, value) => ({ [field]: { _eq: value } });
-const dishPublished = { dish_id: eq("status", "published") };
-
-// permission helper: p(collection, action, { permissions, validation, fields })
-const p = (collection, action, { permissions = null, validation = null, fields = ["*"] } = {}) => ({
-  collection,
-  action,
-  permissions,
-  validation,
-  fields,
-});
-
-// ---- Public (anonymous): read published data only (scans go through POST /du/scans) ----
-const PUBLIC = [
-  p("cafeteria", "read", { permissions: eq("is_active", true) }),
-  p("corner", "read", { permissions: { cafeteria_id: eq("is_active", true) } }),
-  p("daily_menu", "read", { permissions: eq("status", "published") }),
-  p("menu_item", "read", {
-    permissions: {
-      _and: [{ daily_menu_id: eq("status", "published") }, { dish_id: eq("status", "published") }],
-    },
-  }),
-  p("dish", "read", { permissions: eq("status", "published") }),
-  p("dish_translation", "read", {
-    permissions: { _and: [eq("status", "approved"), dishPublished] },
-  }),
-  p("dish_ingredient", "read", { permissions: dishPublished }),
-  p("dish_allergen", "read", { permissions: dishPublished }),
-  // reference vocabulary: all rows
-  p("ingredient", "read"),
-  p("ingredient_diet_tag", "read"),
-  p("allergen", "read"),
-  p("diet_tag", "read"),
-  // BR8: write-only analytics; no read/update/delete
-  // scan_event is written only through POST /du/scans (BE-21), which resolves the cafeteria
-  // code and validates lang/entry; no direct public create.
-  // BE-19: only files used as the photo of a published dish (reverse alias dishes_photo on
-  // directus_files). Never all files. Minimal fields: enough to serve /assets/<id>.
-  p("directus_files", "read", {
-    permissions: { dishes_photo: eq("status", "published") },
-    fields: ["id", "type", "width", "height"],
-  }),
-];
-
-// ---- Staff: menus and dishes. No delete on daily_menu, dish, ingredient, allergen. ----
-const STAFF = [
-  p("cafeteria", "read"),
-  p("corner", "create"),
-  p("corner", "read"),
-  p("corner", "update"),
-  p("daily_menu", "create"),
-  p("daily_menu", "read"),
-  p("daily_menu", "update"),
-  p("menu_item", "create"),
-  p("menu_item", "read"),
-  p("menu_item", "update"),
-  p("menu_item", "delete"),
-  // BE-17: the app shows manual flow buttons (Copy menu to another date) only if the role can
-  // read the flow definition. Manual flows only; operations stay hidden.
-  // Staff only need enough of a manual flow to show its button (least privilege, BE-17 review).
-  p("directus_flows", "read", {
-    permissions: eq("trigger", "manual"),
-    fields: ["id", "name", "icon", "color", "description", "status", "trigger", "options"],
-  }),
-  p("dish", "create"),
-  p("dish", "read"),
-  p("dish", "update"),
-  p("dish_ingredient", "create"),
-  p("dish_ingredient", "read"),
-  p("dish_ingredient", "update"),
-  p("dish_ingredient", "delete"), // junction rows: needed to correct a recipe
-  p("dish_allergen", "create"),
-  p("dish_allergen", "read"),
-  p("dish_allergen", "update"),
-  p("dish_allergen", "delete"),
-  p("ingredient", "create"),
-  p("ingredient", "read"),
-  p("ingredient", "update"),
-  p("ingredient_diet_tag", "create"),
-  p("ingredient_diet_tag", "read"),
-  p("ingredient_diet_tag", "update"),
-  p("ingredient_diet_tag", "delete"),
-  // translations: staff can only add drafts and edit drafts; approval is the Reviewer's job
-  p("dish_translation", "create", { validation: eq("status", "draft") }),
-  p("dish_translation", "read"),
-  p("dish_translation", "update", {
-    permissions: eq("status", "draft"),
-    validation: eq("status", "draft"),
-    fields: ["name", "description", "lang"],
-  }),
-  // read-only vocabularies
-  p("allergen", "read"),
-  p("diet_tag", "read"),
-  p("scan_event", "read"),
-  // dish photos
-  p("directus_files", "create"),
-  p("directus_files", "read"),
-  p("directus_files", "update"),
-];
-
-// ---- Reviewer: translations only ----
-const REVIEWER = [
-  p("dish", "read"),
-  p("dish_translation", "read"),
-  p("dish_translation", "update", { fields: ["name", "description", "status"] }),
-];
 
 const MANAGED = [
   { name: "Staff", description: "Cafeteria staff: menus and dishes", app: true, rules: STAFF },

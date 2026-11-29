@@ -7,6 +7,7 @@
 // After running, export the snapshot: npm run backend:schema:snapshot
 
 import { readFileSync } from "node:fs";
+import { REVIEWED_AT, REVIEWED_BY, REVIEWED_BY_RELATION } from "./review-fields.mjs";
 
 const URL_BASE = (process.env.DIRECTUS_URL ?? "http://localhost:8055").replace(/\/$/, "");
 const EMAIL = process.env.ADMIN_EMAIL;
@@ -186,6 +187,8 @@ const COLLECTIONS = [
       text("description"),
       enumField("source", ["ai", "human"], { required: true }),
       enumField("status", ["draft", "approved"], { def: "draft", required: true }),
+      REVIEWED_BY, // BE-16 audit fields, written by du-guards only
+      REVIEWED_AT,
     ],
   },
   {
@@ -318,6 +321,8 @@ async function main() {
     type: "alias",
     meta: { interface: "list-o2m", special: ["o2m"], hidden: true },
   });
+
+  await api("POST", "/relations", REVIEWED_BY_RELATION);
 
   for (const r of RELATIONS) {
     await api("POST", "/relations", {
