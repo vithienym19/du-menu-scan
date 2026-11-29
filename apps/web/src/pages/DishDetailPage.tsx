@@ -275,15 +275,11 @@ export function DishDetailPage() {
 
   const handleBackToMenu = () => {
     const from = (location.state as { from?: string } | null)?.from;
-    const idx = (window.history.state as { idx?: number } | null)?.idx;
     if (from) {
-      if (idx && idx > 0) {
-        navigate(-1);
-        return;
-      }
       navigate(from, { state: { restoreScroll: true } });
       return;
     }
+    const idx = (window.history.state as { idx?: number } | null)?.idx;
     if (!idx) {
       navigate("/");
       return;
