@@ -213,6 +213,8 @@ describe("POST /du/scans (BE-21)", () => {
     [{ code: "main-hall", lang: "en", entry: "bot" }],
     [{ code: "Main Hall", lang: "en", entry: "qr" }],
     [{ code: ["main-hall"], lang: "en", entry: "qr" }],
+    [undefined],
+    ['{"code":"main-hall","lang":"en","entry":"qr"}'],
   ])("400 for invalid input %j and nothing stored", async (body) => {
     const db = stubDb({ cafeteria: [caf] });
     const r = await call(createHandlers(db, clock).scan, { body });
