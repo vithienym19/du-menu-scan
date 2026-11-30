@@ -51,8 +51,8 @@ Tasks in the same wave can run in parallel once their dependencies are done. UI 
 | 4 | [UI-09](UI-09-s0-welcome.md) | S0 Welcome | Antigravity | S | hydrogen | P1 | UI-08 | ✅ 2026-11-25 |
 | 5 | [BE-07](BE-07-dish-dictionary-seed-30.md) | Dish dictionary seed (~30 dishes) | Claude | M | — | P0 | BE-05, BE-06 | ☐ |
 | 5 | [BE-11](BE-11-today-menu-endpoint.md) | Today-menu endpoint | Claude | M | — | P1 | BE-05 | ✅ 2026-11-25 |
-| 5 | [UI-10](UI-10-pwa-and-offline.md) | PWA and offline | Antigravity | L | neon | P1 | UI-06, UI-07 | ☐ |
-| 5 | [UI-11](UI-11-accessibility-and-performance-pass.md) | Accessibility and performance pass | Antigravity | M | argon | P0 | UI-06, UI-07, UI-08 | ☐ |
+| 5 | [UI-10](UI-10-pwa-and-offline.md) | PWA and offline | Antigravity | L | neon | P1 | UI-06, UI-07 | ✅ 2026-11-30 |
+| 5 | [UI-11](UI-11-accessibility-and-performance-pass.md) | Accessibility and performance pass | Antigravity | M | argon | P0 | UI-06, UI-07, UI-08 | ✅ 2026-11-30 |
 | 5 | [UI-12](UI-12-end-to-end-tests.md) | End-to-end tests | Antigravity | M | argon | P0 | UI-06, UI-07, UI-08 | ✅ 2026-11-30 |
 | 5 | [BE-21](BE-21-live-integration-fixes.md) | Live integration fixes | Claude | S | — | P0 | BE-12, BE-19, BE-20 | ✅ 2026-11-30 |
 | 5 | [UI-13](UI-13-scroll-restoration.md) | Scroll position on navigation | Antigravity | S | hydrogen | P0 | UI-06, UI-07 | ✅ 2026-11-30 |

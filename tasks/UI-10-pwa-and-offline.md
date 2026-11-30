@@ -2,7 +2,7 @@
 
 | Owner | Size | Model | Priority | Stories | Depends on | Status |
 |---|---|---|---|---|---|---|
-| Antigravity (Gemini) | L | neon | P1 | 3.7 | UI-06, UI-07 | ☐ Todo |
+| Antigravity (Gemini) | L | neon | P1 | 3.7 | UI-06, UI-07 | ✅ Done 2026-11-30 |
 
 ## Goal
 Installable app with the last menu available without network.

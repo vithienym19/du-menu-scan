@@ -39,7 +39,7 @@ Priority: **P0** = MVP must-have · **P1** = Phase 2 · **P2** = later. Size: S 
 | 3.4 ✅ 2026-11-25 | As a student, I open a dish detail | Matches S3 spec incl. safety footer and last verified date | P0 | M |
 | 3.5 ✅ 2026-11-25 | As a student, I switch language | All languages in `languages.json`; remembered; dish fallback per BR2 | P0 | M |
 | 3.6 ✅ 2026-11-25 | As a student, I use quick filters | Not spicy / No pork / Vegetarian; session only; Not verified dishes hidden while a filter is on | P0 | S |
-| 3.7 | As a student offline, I still see the last loaded menu | Marked "may be outdated" | P1 | S |
+| 3.7 ✅ 2026-11-30 | As a student offline, I still see the last loaded menu | Marked "may be outdated" | P1 | S |
 
 ## Epic 4 — Personal warnings (S0, S4)
 
@@ -62,7 +62,7 @@ Priority: **P0** = MVP must-have · **P1** = Phase 2 · **P2** = later. Size: S 
 
 | ID | Story | Acceptance criteria | Pri | Size |
 |---|---|---|---|---|
-| 6.1 | Accessibility check | Contrast AA, icons with text, 44 px targets | P0 | S |
-| 6.2 | Performance check | S2 ≤ 2 s on throttled 4G (Lighthouse) | P0 | S |
+| 6.1 ✅ 2026-11-30 (Lighthouse a11y 100; screen-reader pass by a human still open) | Accessibility check | Contrast AA, icons with text, 44 px targets | P0 | S |
+| 6.2 ✅ 2026-11-30 (Lighthouse mobile, simulated 4G, mock data: LCP 0.75 s, TTI 1.9 s) | Performance check | S2 ≤ 2 s on throttled 4G (Lighthouse) | P0 | S |
 | 6.3 | Usability test with 5 international students | Each finds a suitable dish in ≤ 10 s; issues logged and fixed | P0 | M |
 | 6.4 | Pilot feedback form | Link on S2 footer; 3 questions | P1 | S |
