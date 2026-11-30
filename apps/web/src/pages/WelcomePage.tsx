@@ -75,7 +75,7 @@ export function WelcomePage() {
                         : "border-line bg-surface font-medium text-ink hover:bg-surface-muted"
                     }`}
                   >
-                    <span>{lang.nativeName}</span>
+                    <span lang={lang.code}>{lang.nativeName}</span>
                     {selected && <Check size={20} strokeWidth={2} aria-hidden="true" />}
                   </button>
                 </li>

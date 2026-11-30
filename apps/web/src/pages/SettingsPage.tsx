@@ -221,7 +221,7 @@ export function SettingsPage() {
                     onChange={() => handleLanguageChange(lang.code)}
                     className="h-4 w-4 shrink-0 accent-brand"
                   />
-                  <span>{lang.nativeName}</span>
+                  <span lang={lang.code}>{lang.nativeName}</span>
                 </label>
               );
             })}
@@ -273,7 +273,7 @@ export function SettingsPage() {
                 <label
                   key={option.id}
                   className={`flex min-h-11 items-center gap-3 rounded-md border px-3 py-2 text-base transition-colors duration-150 ${
-                    isImplied ? "cursor-not-allowed opacity-80" : "cursor-pointer"
+                    isImplied ? "cursor-not-allowed" : "cursor-pointer"
                   } ${
                     checked
                       ? "border-brand bg-brand-soft font-semibold text-brand"

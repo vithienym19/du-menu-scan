@@ -43,6 +43,9 @@ describe("UI-05 DishCard", () => {
     const img = screen.getByRole("img", { name: "Spicy stir-fried pork" });
     expect(img).toHaveAttribute("src", jeyuk.photoUrl);
     expect(img).toHaveAttribute("loading", "lazy");
+    expect(img).toHaveAttribute("decoding", "async");
+    expect(img).toHaveAttribute("width", "64");
+    expect(img).toHaveAttribute("height", "64");
   });
 
   it("shows vegetarian badge from dietCompatibility when dish is verified vegetarian", () => {

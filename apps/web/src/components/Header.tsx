@@ -54,7 +54,7 @@ export function Header({ title, showBack = true, onBack }: HeaderProps) {
 
           <h1
             tabIndex={-1}
-            className="min-w-0 flex-1 truncate text-center text-xl font-bold text-ink focus:outline-none"
+            className="min-w-0 flex-1 truncate rounded-sm text-center text-xl font-bold text-ink focus:outline-2 focus:outline-offset-2 focus:outline-brand"
           >
             {title}
           </h1>

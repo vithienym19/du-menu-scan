@@ -61,7 +61,7 @@ export function OfflineBanner({ menuDate, lang, onRetry }: OfflineBannerProps) {
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-semibold text-brand hover:bg-brand-soft"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md border border-line bg-surface px-3 text-sm font-semibold text-brand hover:bg-brand-soft"
         >
           {t("common.retry")}
         </button>

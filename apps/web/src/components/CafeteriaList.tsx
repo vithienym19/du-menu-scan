@@ -35,7 +35,7 @@ export function CafeteriaList() {
         <button
           type="button"
           onClick={() => void cafeteriasQuery.refetch()}
-          className="mt-3 inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-surface hover:bg-brand-strong"
+          className="mt-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-surface hover:bg-brand-strong"
         >
           {t("common.retry")}
         </button>
@@ -53,7 +53,7 @@ export function CafeteriaList() {
               to={`/r/${encodeURIComponent(cafeteria.code)}`}
               className="flex min-h-11 items-center justify-between rounded-md border border-line bg-surface px-4 py-2.5 text-base font-medium text-ink hover:bg-surface-muted"
             >
-              <span>{localized.text}</span>
+              <span lang={localized.lang}>{localized.text}</span>
               <ChevronRight
                 size={20}
                 strokeWidth={2}

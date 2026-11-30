@@ -60,6 +60,10 @@ describe("UI-01 App shell, theme, routing and language picker", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Today's menu");
 
     const langButton = screen.getByRole("button", { name: /Language: English/i });
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1).toHaveAttribute("tabindex", "-1");
+    expect(h1.className).toContain("focus:outline-brand");
+    expect(h1.className).not.toContain("focus:outline-none");
     await user.click(langButton);
 
     const dialog = screen.getByRole("dialog");
@@ -119,6 +123,10 @@ describe("UI-01 App shell, theme, routing and language picker", () => {
     renderAt("/settings");
 
     const langButton = screen.getByRole("button", { name: /Language: English/i });
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1).toHaveAttribute("tabindex", "-1");
+    expect(h1.className).toContain("focus:outline-brand");
+    expect(h1.className).not.toContain("focus:outline-none");
     await user.click(langButton);
 
     const dialog = screen.getByRole("dialog");
