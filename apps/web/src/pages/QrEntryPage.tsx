@@ -73,7 +73,7 @@ export function QrEntryPage() {
           <button
             type="button"
             onClick={() => void cafeteriaQuery.refetch()}
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-surface hover:bg-brand-strong"
+            className="mt-4 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-surface hover:bg-brand-strong"
           >
             {t("common.retry")}
           </button>

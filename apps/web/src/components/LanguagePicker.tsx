@@ -131,7 +131,7 @@ export function LanguagePicker({ isOpen, onClose }: LanguagePickerProps) {
                       : "border-transparent bg-surface font-normal text-ink hover:bg-surface-muted"
                   }`}
                 >
-                  <span>{lang.nativeName}</span>
+                  <span lang={lang.code}>{lang.nativeName}</span>
                   {selected ? <Check size={20} strokeWidth={2} aria-hidden="true" /> : null}
                 </button>
               </li>

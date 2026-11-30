@@ -73,10 +73,12 @@ export function DishCard({ dish, price, to, linkState, prefs, className = "" }: 
           <img
             src={dish.photoUrl!}
             alt={localizedName.text}
+            width={64}
+            height={64}
             loading="lazy"
             decoding="async"
             onError={() => setImageError(true)}
-            className="h-16 w-16 shrink-0 rounded-sm bg-surface-muted object-cover"
+            className="aspect-square h-16 w-16 shrink-0 rounded-sm bg-surface-muted object-cover"
           />
         ) : (
           <div
@@ -91,12 +93,16 @@ export function DishCard({ dish, price, to, linkState, prefs, className = "" }: 
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="text-lg font-bold text-ink">{dish.name.ko}</h3>
+              <h3 lang="ko" className="text-lg font-bold text-ink">
+                {dish.name.ko}
+              </h3>
               {showTranslatedLine && (
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <p className="text-base font-normal text-ink-muted">{localizedName.text}</p>
+                  <p lang={localizedName.lang} className="text-base font-normal text-ink-muted">
+                    {localizedName.text}
+                  </p>
                   {localizedName.isFallback && (
-                    <span className="rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-ink-subtle">
+                    <span className="rounded-sm bg-surface-muted px-1.5 py-0.5 text-xs font-medium text-ink-muted">
                       {t("menu.translationPending")}
                     </span>
                   )}

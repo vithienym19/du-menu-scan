@@ -47,7 +47,7 @@ export function PwaUpdatePrompt() {
           <button
             type="button"
             onClick={() => void updateServiceWorker(true)}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-3 text-sm font-semibold text-surface hover:bg-brand-strong"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-brand px-3 text-sm font-semibold text-surface hover:bg-brand-strong"
           >
             {t("pwa.updateAction")}
           </button>

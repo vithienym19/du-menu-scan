@@ -417,10 +417,12 @@ export function DishDetailPage() {
               <img
                 src={dish.photoUrl}
                 alt={localizedName.text}
+                width={800}
+                height={600}
                 loading="lazy"
                 decoding="async"
                 onError={() => setFailedPhotoUrl(dish.photoUrl)}
-                className="h-full w-full object-cover"
+                className="aspect-[4/3] h-full w-full object-cover"
               />
             ) : (
               <div

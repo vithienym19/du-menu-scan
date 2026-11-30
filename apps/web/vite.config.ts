@@ -78,15 +78,14 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/du\//, /^\/items\//, /^\/assets\//],
         runtimeCaching: [
           {
-            // Cache-first for same-origin static assets (Pretendard font subsets, styles, scripts).
-            // Never cache cross-origin assets or API responses; lib/menuCache.ts is the only offline data source.
+            // Cache-first for same-origin font subsets (Pretendard variable dynamic subset).
+            // Precache already serves JS/CSS; never cache cross-origin assets or API responses
+            // (lib/menuCache.ts is the only offline data source).
             urlPattern: ({ sameOrigin, url, request }) =>
               sameOrigin &&
               request.method === "GET" &&
               !/^\/(du|items)\//.test(url.pathname) &&
-              (request.destination === "font" ||
-                request.destination === "style" ||
-                request.destination === "script"),
+              request.destination === "font",
             handler: "CacheFirst",
             options: {
               cacheName: "du-menu-static-v1",
