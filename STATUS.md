@@ -2,7 +2,7 @@
 
 > Living progress log. **Every agent updates this file at the end of each session** (see `AGENTS.md` §2).
 
-**Last updated:** 2026-11-30 by Claude (lead engineer)
+**Last updated:** 2026-12-06 by Claude (lead engineer)
 
 **Local path:** `~/Antigravity/du-menu-scan` (D-016)
 
@@ -17,7 +17,7 @@
 - **Run it locally:**
   - Web (mock data): `npm run dev -w @du-menu-scan/web` → http://localhost:5173/r/main-hall
   - Web against a live backend: `VITE_USE_MOCK=false VITE_API_URL=http://localhost:<port> npm run dev:live -w @du-menu-scan/web` (`dev` always forces mock). The backend's `CORS_ORIGIN` must include the web origin.
-  - Backend: `cp .env.example .env` (fill secrets; on this Mac `DIRECTUS_PORT=8056`), then `npm run backend:up && npm run backend:schema:apply && npm run backend:permissions && npm run backend:seed && npm run backend:dashboard && npm run backend:flows && npm run backend:review`. Details in `directus/README.md`. **Existing databases must re-run `npm run backend:permissions`** (public scan_event create was removed; scans go through `POST /du/scans`).
+  - Full step-by-step guide (backend, demo data, phone testing): README "Run it locally". Short version: `cp .env.example .env` (fill secrets; on this Mac `DIRECTUS_PORT=8056`), `npm run backend:up && npm run backend:setup && npm run backend:seed:demo`. **Existing databases must re-run `npm run backend:permissions`** (public scan_event create was removed; scans go through `POST /du/scans`).
   - Checks: `npm run format:check && npm run lint && npm run typecheck && npm run check:i18n && npm test && npm run build -w @du-menu-scan/web && npm run test:e2e -w @du-menu-scan/web`
 
 ## Branches
@@ -41,8 +41,9 @@
 | 2026-11-30 | **BE-16** translation review workflow (D-027) — verified live: approve stamps, text edit → draft, hand-written stamp 400, public cannot read reviewer |
 | 2026-11-30 | **UI-12** Playwright e2e (5 tests) now runs in CI · **UI-13** scroll restoration S2 ↔ S3 (1 fix round, verified in Chrome) |
 | 2026-11-30 | **UI-10** PWA + offline (1 fix round → D-026 app-shell-only SW) · **UI-11** a11y/perf: Lighthouse mobile Perf 100 / A11y 100 / BP 100, LCP 0.75 s, TTI 1.9 s, CLS 0.0001 (mock data, production preview) |
+| 2026-12-06 | **BE-22** README "Run it locally" guide, `backend:setup`, local-only `backend:seed:demo` (2 cafeterias, 11 unverified demo dishes), `qr:dev` terminal QR codes, `DIRECTUS_BIND` for phone testing — verified on an empty stack, reviewer APPROVE |
 
-Checks on `main` after the UI-11 merge: format ✅ lint ✅ typecheck ✅ i18n 95 keys × 7 ✅ tests 81 backend + 170 web + 78 shared ✅ build ✅ e2e 5/5 ✅
+Checks on `main` after the BE-22 merge: format ✅ lint ✅ typecheck ✅ tests 105 backend + 170 web + 78 shared ✅ build ✅
 
 ## In progress
 
