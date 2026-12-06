@@ -48,7 +48,7 @@ Start with [`AGENTS.md`](AGENTS.md), then [`STATUS.md`](STATUS.md) (current prog
 
 ## Run it locally
 
-You need **Node 22** (`nvm use`), **Docker Desktop** and git. Commands run from the repository root.
+You need **Node 22.9 or newer** (`nvm use`), **Docker Desktop** and git. Commands run from the repository root.
 
 ```bash
 npm install
@@ -89,7 +89,7 @@ npm run backend:seed:demo                       # today in Asia/Seoul
 DEMO_DATE=2026-12-08 npm run backend:seed:demo  # another day
 ```
 
-> ⚠️ Demo dishes are **not verified food data**: they are marked "allergens confirmed" only so the app can show them. The script refuses to run against a non-local server and only on an empty database. Start over with `npm run backend:reset && npm run backend:setup`.
+> ⚠️ Demo dishes are **not verified food data**: they are marked "allergens confirmed" only so the app can show them. The script runs only against a Directus on this computer (localhost) and only on an empty database. Start over with `npm run backend:reset && npm run backend:setup`.
 
 Two demo dishes test safety rules: 잡채 has only an English name (other languages fall back to English, BR2) and 두부조림 has no verification date (always "Not verified", never OK, BR3).
 

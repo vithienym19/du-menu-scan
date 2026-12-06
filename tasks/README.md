@@ -61,7 +61,7 @@ Tasks in the same wave can run in parallel once their dependencies are done. UI 
 | 6 | [BE-13](BE-13-qr-code-generator.md) | QR code generator | Claude | S | — | P0 | BE-03 | ✅ 2026-11-25 (phone scan test pending, needs domain) |
 | 6 | [BE-15](BE-15-staging-deployment.md) | Staging deployment | Claude | M | — | P0 | BE-04, BE-14 | ☐ |
 | 6 | [BE-16](BE-16-translation-review-workflow.md) | Translation review workflow | Claude | S | — | P1 | BE-04 | ✅ 2026-11-30 |
-| 6 | [BE-22](BE-22-local-guide-and-demo-data.md) | Local run guide and demo data | Claude | S | — | P1 | BE-21, BE-16 | ☐ |
+| 6 | [BE-22](BE-22-local-guide-and-demo-data.md) | Local run guide and demo data | Claude | S | — | P1 | BE-21, BE-16 | ✅ 2026-12-06 |
 | 6 | [BE-19](BE-19-public-dish-photos.md) | Public dish photos | Claude | S | — | P0 | BE-04 | ✅ 2026-11-25 |
 | 6 | [BE-17](BE-17-copy-previous-menu.md) | Copy previous menu | Claude | S | — | P1 | BE-03 | ✅ 2026-11-25 |
 

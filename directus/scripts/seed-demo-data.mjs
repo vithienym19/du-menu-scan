@@ -17,7 +17,7 @@ export const DISHES = {
     main: ["김치", "돼지고기", "두부"],
     other: ["대파"],
     hidden: ["멸치 육수"],
-    allergens: ["pork", "soy"],
+    allergens: ["pork", "soy", "shrimp"],
   },
   jeyuk: {
     ko: "제육볶음",

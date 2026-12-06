@@ -2,7 +2,7 @@
 
 | Owner | Size | Model | Priority | Stories | Depends on | Status |
 |---|---|---|---|---|---|---|
-| Claude (lead engineer) | S | — | P1 | 6.3 (prep), dev tooling | BE-21, BE-16 | ☐ Todo |
+| Claude (lead engineer) | S | — | P1 | 6.3 (prep), dev tooling | BE-21, BE-16 | ✅ Done 2026-12-06 |
 
 ## Goal
 Anyone on the team can run the project, load demo data and try it on a phone by following the README.
@@ -21,9 +21,9 @@ Anyone on the team can run the project, load demo data and try it on a phone by 
 - No secrets in the repository; no demo data on a non-local server; do not weaken the poster QR script's domain check.
 
 ## Acceptance criteria
-- [ ] On an empty stack: `backend:up` → `backend:setup` → `backend:seed:demo` succeeds; `backend:setup` re-runs cleanly.
-- [ ] `backend:seed:demo` refuses a non-local URL, a non-empty database and a malformed `DEMO_DATE`.
-- [ ] Demo data shows the BR2 fallback (English-only dish) and BR3 (dish without verification date = Not verified).
-- [ ] A unit test fails if demo data uses an ingredient or allergen missing from the reference seed.
+- [x] On an empty stack: `backend:up` → `backend:setup` → `backend:seed:demo` succeeds; `backend:setup` re-runs cleanly.
+- [x] `backend:seed:demo` refuses a non-local URL, a non-empty database and a malformed `DEMO_DATE`.
+- [x] Demo data shows the BR2 fallback (English-only dish) and BR3 (dish without verification date = Not verified).
+- [x] A unit test fails if demo data uses an ingredient or allergen missing from the reference seed.
 
 Branch: `feat/be-22-local-guide-demo-data`

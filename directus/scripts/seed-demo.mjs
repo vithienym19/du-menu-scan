@@ -23,9 +23,9 @@ function die(message) {
 }
 if (!EMAIL || !PASSWORD) die("Set ADMIN_EMAIL and ADMIN_PASSWORD (see .env.example)");
 
-// Local only: localhost, loopback, or a private LAN address (phone testing on the same Wi-Fi).
-const LOCAL_HOST =
-  /^(localhost|127\.\d+\.\d+\.\d+|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/;
+// This computer only (loopback). A private-network address is refused too: a staging server can
+// live on one. Phone testing does not need it, because the scripts always talk to localhost.
+const LOCAL_HOST = /^(localhost|127\.\d+\.\d+\.\d+|\[::1\])$/;
 const host = new URL(BASE).hostname;
 if (!LOCAL_HOST.test(host))
   die(`Refusing to load unverified demo data into ${host}: local Directus only.`);
